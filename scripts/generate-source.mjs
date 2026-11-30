@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = path.resolve("D:\\prj\\travel-desk-power-platform");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const solution = path.join(root, "src", "solution", "src");
 const stamp = new Date().toISOString();
 const xmlEscape = value => String(value)
