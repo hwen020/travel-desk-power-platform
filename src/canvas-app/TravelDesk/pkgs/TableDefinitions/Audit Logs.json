@@ -1,0 +1,10 @@
+{
+  "DatasetName": "default.cds",
+  "EntityName": "Audit Logs",
+  "InstanceUrl": "https://example.invalid/",
+  "LocalReferenceDSJson": {
+    "entitySetName": "td_auditlogs",
+    "logicalName": "td_auditlog"
+  },
+  "state": "Configured"
+}

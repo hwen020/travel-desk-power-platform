@@ -1,0 +1,24 @@
+{
+  "EnvironmentVariableValues": [
+    {
+      "EnvironmentVariableDefinition.SchemaName": "td_SingleApprovalThreshold",
+      "EnvironmentVariableValueId": "10000000-0000-0000-0000-000000000001",
+      "Value": "1000"
+    },
+    {
+      "EnvironmentVariableDefinition.SchemaName": "td_SharePointSiteUrl",
+      "EnvironmentVariableValueId": "10000000-0000-0000-0000-000000000002",
+      "Value": "https://tenant.sharepoint.com/sites/travel-desk"
+    },
+    {
+      "EnvironmentVariableDefinition.SchemaName": "td_ApprovalReminderHours",
+      "EnvironmentVariableValueId": "10000000-0000-0000-0000-000000000003",
+      "Value": "24"
+    },
+    {
+      "EnvironmentVariableDefinition.SchemaName": "td_OutlookSenderMailbox",
+      "EnvironmentVariableValueId": "10000000-0000-0000-0000-000000000004",
+      "Value": "travel-desk-notifications@example.invalid"
+    }
+  ]
+}

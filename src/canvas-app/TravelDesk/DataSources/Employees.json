@@ -1,0 +1,22 @@
+[
+  {
+    "CdsFCBContext": "{\"FileType\":true,\"ImageExternalStorage\":true}",
+    "EntitySetName": "td_employees",
+    "IsHidden": false,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "LogicalName": "td_employee",
+    "MaxGetRowsCount": 500,
+    "Name": "Employees",
+    "NativeCDSDataSourceInfoNameMapping": {
+      "td_employeeid": "Employee",
+      "td_name": "Employee Name",
+      "td_email": "Work Email",
+      "td_entraidobjectid": "Entra Object ID",
+      "td_role": "Application Role",
+      "td_departmentid": "Department"
+    },
+    "PreferredName": "Employees",
+    "Type": "NativeCDSDataSourceInfo"
+  }
+]

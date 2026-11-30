@@ -1,8 +1,13 @@
-import fs from "node:fs";
+﻿import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const coreOnly = process.env.PP_CORE_ONLY === "1";
+const appOnly = process.env.PP_APP_ONLY === "1";
+const rolesOnly = process.env.PP_ROLES_ONLY === "1";
+const flowsOnly = process.env.PP_FLOWS_ONLY === "1";
+const envOnly = process.env.PP_ENV_ONLY === "1";
 const solution = path.join(root, "src", "solution", "src");
 const stamp = new Date().toISOString();
 const xmlEscape = value => String(value)
@@ -10,9 +15,16 @@ const xmlEscape = value => String(value)
   .replaceAll('"', "&quot;");
 const attr = (name, type, display, extra = "") =>
   `    <attribute PhysicalName="${name}">
-      <Type>${type}</Type><Name>${name}</Name><LogicalName>${name}</LogicalName><IsCustomField>1</IsCustomField>
-      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <Type>${type}</Type><Name>${name}</Name><LogicalName>${name}</LogicalName><IsCustomField>${type === "primarykey" ? 0 : 1}</IsCustomField>
+      <RequiredLevel>${type === "primarykey" ? "systemrequired" : "none"}</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
       <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <IsAuditEnabled>${type === "primarykey" ? 0 : 1}</IsAuditEnabled><IsSecured>0</IsSecured><IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable><IsRenameable>1</IsRenameable><CanModifySearchSettings>1</CanModifySearchSettings>
+      <CanModifyRequirementLevelSettings>${type === "primarykey" ? 0 : 1}</CanModifyRequirementLevelSettings><CanModifyAdditionalSettings>1</CanModifyAdditionalSettings>
+      <SourceType>0</SourceType><IsGlobalFilterEnabled>0</IsGlobalFilterEnabled><IsSortableEnabled>0</IsSortableEnabled>
+      <CanModifyGlobalFilterSettings>1</CanModifyGlobalFilterSettings><CanModifyIsSortableSettings>1</CanModifyIsSortableSettings>
+      <IsDataSourceSecret>0</IsDataSourceSecret><AutoNumberFormat></AutoNumberFormat><IsSearchable>${type === "primarykey" ? 0 : 1}</IsSearchable>
+      <IsFilterable>${type === "primarykey" ? 1 : 0}</IsFilterable><IsRetrievable>1</IsRetrievable><IsLocalizable>0</IsLocalizable>
       <displaynames><displayname description="${xmlEscape(display)}" languagecode="1033" /></displaynames>
       ${extra}
     </attribute>`;
@@ -121,13 +133,29 @@ const entities = {
   }
 };
 
+const optionValues = {
+  td_status_options_v11: [["Draft", 795710000], ["Pending Manager", 795710001], ["Pending Finance", 795710002], ["Approved", 795710003], ["Returned", 795710004], ["Rejected", 795710005], ["Cancelled", 795710006]],
+  td_category_options_v11: [["Air", 795710100], ["Rail", 795710101], ["Hotel", 795710102], ["Ground", 795710103], ["Meals", 795710104], ["Other", 795710105]],
+  td_stage_options_v11: [["Manager", 795710200], ["Finance", 795710201]],
+  td_decision_options_v11: [["Pending", 795710300], ["Approved", 795710301], ["Returned", 795710302], ["Rejected", 795710303]],
+  td_severity_options_v11: [["Information", 795710400], ["Warning", 795710401], ["Error", 795710402], ["Security", 795710403]]
+};
+
 function fieldXml([name, type, display, length]) {
   let extra = "";
   if (type === "nvarchar") extra = `<MaxLength>${length || 100}</MaxLength><Format>text</Format>`;
   if (type === "money") extra = "<Precision>2</Precision><PrecisionSource>2</PrecisionSource>";
   if (type === "lookup") extra = '<DisplayMask>ValidForAdvancedFind</DisplayMask>';
-  if (type === "picklist") extra = `<optionset Name="${name}_options"><OptionSetType>Picklist</OptionSetType><IsGlobal>1</IsGlobal></optionset>`;
-  return attr(name, type, display, extra);
+  if (type === "picklist") {
+    const optionName = `${name}_options_v11`;
+    const values = optionValues[optionName] || [];
+    extra = `<optionset Name="${optionName}"><OptionSetType>picklist</OptionSetType><IsGlobal>0</IsGlobal><IntroducedVersion>1.0.0.0</IntroducedVersion><IsCustomizable>1</IsCustomizable><displaynames><displayname description="${display}" languagecode="1033" /></displaynames><options>${values.map(([text, value]) => `<option value="${value}"><labels><label description="${text}" languagecode="1033" /></labels><Descriptions><Description description="" languagecode="1033" /></Descriptions></option>`).join("")}</options></optionset>`;
+  }
+  const xml = attr(name, type, display, extra);
+  return name === "td_name"
+    ? xml.replace("<DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>", "<DisplayMask>PrimaryName|ValidForAdvancedFind|ValidForForm|ValidForGrid|RequiredForForm</DisplayMask>")
+      .replace("<RequiredLevel>none</RequiredLevel>", "<RequiredLevel>required</RequiredLevel>")
+    : xml;
 }
 
 for (const [name, config] of Object.entries(entities)) {
@@ -144,53 +172,67 @@ for (const [name, config] of Object.entries(entities)) {
       <attributes>
         ${config.fields.map(fieldXml).join("\n")}
       </attributes>
+      <EntitySetName>${name}s</EntitySetName>
+      <IsDuplicateCheckSupported>0</IsDuplicateCheckSupported><IsBusinessProcessEnabled>0</IsBusinessProcessEnabled>
+      <IsRequiredOffline>0</IsRequiredOffline><IsInteractionCentricEnabled>0</IsInteractionCentricEnabled>
+      <IsCollaboration>0</IsCollaboration><AutoRouteToOwnerQueue>0</AutoRouteToOwnerQueue><IsConnectionsEnabled>0</IsConnectionsEnabled>
+      <IsDocumentManagementEnabled>0</IsDocumentManagementEnabled><IsOneNoteIntegrationEnabled>0</IsOneNoteIntegrationEnabled>
+      <IsKnowledgeManagementEnabled>0</IsKnowledgeManagementEnabled><IsSLAEnabled>0</IsSLAEnabled><IsDocumentRecommendationsEnabled>0</IsDocumentRecommendationsEnabled>
+      <IsBPFEntity>0</IsBPFEntity><OwnershipTypeMask>OrgOwned</OwnershipTypeMask><IsAuditEnabled>1</IsAuditEnabled>
+      <IsRetrieveAuditEnabled>1</IsRetrieveAuditEnabled><IsRetrieveMultipleAuditEnabled>1</IsRetrieveMultipleAuditEnabled>
+      <IsActivity>0</IsActivity><ActivityTypeMask></ActivityTypeMask><IsActivityParty>0</IsActivityParty>
+      <IsReplicated>0</IsReplicated><IsReplicationUserFiltered>0</IsReplicationUserFiltered>
+      <IsMailMergeEnabled>0</IsMailMergeEnabled><IsVisibleInMobile>1</IsVisibleInMobile><IsVisibleInMobileClient>1</IsVisibleInMobileClient>
+      <IsReadOnlyInMobileClient>0</IsReadOnlyInMobileClient><IsOfflineInMobileClient>0</IsOfflineInMobileClient>
+      <DaysSinceRecordLastModified>0</DaysSinceRecordLastModified><MobileOfflineFilters></MobileOfflineFilters>
+      <IsMapiGridEnabled>1</IsMapiGridEnabled><IsReadingPaneEnabled>1</IsReadingPaneEnabled><IsQuickCreateEnabled>1</IsQuickCreateEnabled>
+      <SyncToExternalSearchIndex>0</SyncToExternalSearchIndex><IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable><IsRenameable>1</IsRenameable><IsMappable>1</IsMappable>
+      <CanModifyAuditSettings>1</CanModifyAuditSettings><CanModifyMobileVisibility>1</CanModifyMobileVisibility>
+      <CanModifyMobileClientVisibility>1</CanModifyMobileClientVisibility><CanModifyMobileClientReadOnly>1</CanModifyMobileClientReadOnly>
+      <CanModifyMobileClientOffline>1</CanModifyMobileClientOffline><CanModifyConnectionSettings>1</CanModifyConnectionSettings>
+      <CanModifyDuplicateDetectionSettings>1</CanModifyDuplicateDetectionSettings><CanModifyMailMergeSettings>1</CanModifyMailMergeSettings>
+      <CanModifyQueueSettings>1</CanModifyQueueSettings><CanCreateAttributes>1</CanCreateAttributes><CanCreateForms>1</CanCreateForms>
+      <CanCreateCharts>1</CanCreateCharts><CanCreateViews>1</CanCreateViews><CanModifyAdditionalSettings>1</CanModifyAdditionalSettings>
+      <CanEnableSyncToExternalSearchIndex>1</CanEnableSyncToExternalSearchIndex><EnforceStateTransitions>0</EnforceStateTransitions>
     </entity>
   </EntityInfo>
-  <OwnershipTypeMask>OrgOwned</OwnershipTypeMask>
-  <IsActivity>0</IsActivity><IsAuditEnabled>1</IsAuditEnabled><CanCreateAttributes>1</CanCreateAttributes>
-  <CanCreateForms>1</CanCreateForms><CanCreateCharts>1</CanCreateCharts><CanCreateViews>1</CanCreateViews>
-  <IsVisibleInMobile>1</IsVisibleInMobile><IsVisibleInMobileClient>1</IsVisibleInMobileClient>
   <RibbonDiffXml /><SavedQueries /><Visualizations /><Forms />
 </Entity>`;
   fs.writeFileSync(path.join(dir, "Entity.xml"), xml);
 }
 
+const relationshipDefs = [
+  ["td_department_employee", "td_employee", "td_department", "td_departmentid"],
+  ["td_employee_manager", "td_employee", "td_employee", "td_managerid"],
+  ["td_department_policy", "td_travelpolicy", "td_department", "td_departmentid"],
+  ["td_employee_travelrequest", "td_travelrequest", "td_employee", "td_employeeid"],
+  ["td_travelpolicy_travelrequest", "td_travelrequest", "td_travelpolicy", "td_policyid"],
+  ["td_department_travelrequest", "td_travelrequest", "td_department", "td_departmentid"],
+  ["td_request_expenseitem", "td_expenseitem", "td_travelrequest", "td_travelrequestid"],
+  ["td_request_approval", "td_approvalrecord", "td_travelrequest", "td_travelrequestid"],
+  ["td_request_audit", "td_auditlog", "td_travelrequest", "td_travelrequestid"]
+];
+const relationshipXml = ([name, referencingEntity, referencedEntity, referencingAttribute]) => `  <EntityRelationship Name="${name}">
+    <EntityRelationshipType>OneToMany</EntityRelationshipType>
+    <IsCustomizable>1</IsCustomizable><IntroducedVersion>1.0.0.0</IntroducedVersion><IsHierarchical>0</IsHierarchical>
+    <ReferencingEntityName>${referencingEntity}</ReferencingEntityName><ReferencedEntityName>${referencedEntity}</ReferencedEntityName>
+    <CascadeAssign>NoCascade</CascadeAssign><CascadeDelete>RemoveLink</CascadeDelete><CascadeArchive>RemoveLink</CascadeArchive>
+    <CascadeReparent>NoCascade</CascadeReparent><CascadeShare>NoCascade</CascadeShare><CascadeUnshare>NoCascade</CascadeUnshare>
+    <CascadeRollupView>NoCascade</CascadeRollupView><IsValidForAdvancedFind>1</IsValidForAdvancedFind>
+    <ReferencingAttributeName>${referencingAttribute}</ReferencingAttributeName>
+    <RelationshipDescription><Descriptions><Description description="" languagecode="1033" /></Descriptions></RelationshipDescription>
+    <EntityRelationshipRoles>
+      <EntityRelationshipRole><NavPaneDisplayOption>UseCollectionName</NavPaneDisplayOption><NavPaneArea>Details</NavPaneArea><NavPaneOrder>10000</NavPaneOrder><NavigationPropertyName>${referencingAttribute}</NavigationPropertyName><RelationshipRoleType>1</RelationshipRoleType></EntityRelationshipRole>
+      <EntityRelationshipRole><NavigationPropertyName>${name}</NavigationPropertyName><RelationshipRoleType>0</RelationshipRoleType></EntityRelationshipRole>
+    </EntityRelationshipRoles>
+  </EntityRelationship>`;
 const relationships = `<?xml version="1.0" encoding="utf-8"?>
 <EntityRelationships xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <EntityRelationship Name="td_department_employee" Type="OneToMany">
-    <ReferencingEntityName>td_employee</ReferencingEntityName><ReferencedEntityName>td_department</ReferencedEntityName>
-    <ReferencingAttributeName>td_departmentid</ReferencingAttributeName><RelationshipBehavior>0</RelationshipBehavior>
-  </EntityRelationship>
-  <EntityRelationship Name="td_department_policy" Type="OneToMany">
-    <ReferencingEntityName>td_travelpolicy</ReferencingEntityName><ReferencedEntityName>td_department</ReferencedEntityName>
-    <ReferencingAttributeName>td_departmentid</ReferencingAttributeName><RelationshipBehavior>0</RelationshipBehavior>
-  </EntityRelationship>
-  <EntityRelationship Name="td_employee_travelrequest" Type="OneToMany">
-    <ReferencingEntityName>td_travelrequest</ReferencingEntityName><ReferencedEntityName>td_employee</ReferencedEntityName>
-    <ReferencingAttributeName>td_employeeid</ReferencingAttributeName><RelationshipBehavior>0</RelationshipBehavior>
-  </EntityRelationship>
-  <EntityRelationship Name="td_request_expenseitem" Type="OneToMany">
-    <ReferencingEntityName>td_expenseitem</ReferencingEntityName><ReferencedEntityName>td_travelrequest</ReferencedEntityName>
-    <ReferencingAttributeName>td_travelrequestid</ReferencingAttributeName><RelationshipBehavior>1</RelationshipBehavior>
-  </EntityRelationship>
-  <EntityRelationship Name="td_request_approval" Type="OneToMany">
-    <ReferencingEntityName>td_approvalrecord</ReferencingEntityName><ReferencedEntityName>td_travelrequest</ReferencedEntityName>
-    <ReferencingAttributeName>td_travelrequestid</ReferencingAttributeName><RelationshipBehavior>1</RelationshipBehavior>
-  </EntityRelationship>
-  <EntityRelationship Name="td_request_audit" Type="OneToMany">
-    <ReferencingEntityName>td_auditlog</ReferencingEntityName><ReferencedEntityName>td_travelrequest</ReferencedEntityName>
-    <ReferencingAttributeName>td_travelrequestid</ReferencingAttributeName><RelationshipBehavior>1</RelationshipBehavior>
-  </EntityRelationship>
+${relationshipDefs.map(relationshipXml).join("\n")}
 </EntityRelationships>`;
 fs.writeFileSync(path.join(solution, "Other", "Relationships.xml"), relationships);
 
-const optionValues = {
-  td_status_options: [["Draft", 795710000], ["Pending Manager", 795710001], ["Pending Finance", 795710002], ["Approved", 795710003], ["Returned", 795710004], ["Rejected", 795710005], ["Cancelled", 795710006]],
-  td_category_options: [["Air", 795710100], ["Rail", 795710101], ["Hotel", 795710102], ["Ground", 795710103], ["Meals", 795710104], ["Other", 795710105]],
-  td_stage_options: [["Manager", 795710200], ["Finance", 795710201]],
-  td_decision_options: [["Pending", 795710300], ["Approved", 795710301], ["Returned", 795710302], ["Rejected", 795710303]],
-  td_severity_options: [["Information", 795710400], ["Warning", 795710401], ["Error", 795710402], ["Security", 795710403]]
-};
 const optionsets = Object.entries(optionValues).map(([name, values]) =>
   `<optionset Name="${name}" OptionSetType="Picklist" IsCustomOptionSet="0" IsGlobal="0"><OptionSetType>Picklist</OptionSetType><Options>${values.map(([text, value]) => `<option value="${value}"><labels><label description="${text}" languagecode="1033" /></labels></option>`).join("")}</Options></optionset>`
 ).join("");
@@ -214,6 +256,7 @@ const variables = [
 fs.writeFileSync(path.join(solution, "Other", "Customizations.xml"), `<?xml version="1.0" encoding="utf-8"?>
 <ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Entities />
+  <CanvasApps />
   <Roles />
   <Workflows />
   <FieldSecurityProfiles />
@@ -221,15 +264,22 @@ fs.writeFileSync(path.join(solution, "Other", "Customizations.xml"), `<?xml vers
   <EntityMaps />
   <EntityRelationships />
   <OrganizationSettings />
+  <EnvironmentVariables />
   <optionsets />
-  <environmentvariabledefinitions>${variables}</environmentvariabledefinitions>
-  <connectionreferences>
-    <connectionreference connectionreferencelogicalname="td_sharedcommondataserviceforapps" connectorid="/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps" />
-    <connectionreference connectionreferencelogicalname="td_sharedapprovals" connectorid="/providers/Microsoft.PowerApps/apis/shared_approvals" />
-    <connectionreference connectionreferencelogicalname="td_sharedoffice365users" connectorid="/providers/Microsoft.PowerApps/apis/shared_office365users" />
-    <connectionreference connectionreferencelogicalname="td_sharedoffice365" connectorid="/providers/Microsoft.PowerApps/apis/shared_office365" />
-    <connectionreference connectionreferencelogicalname="td_sharedsharepointonline" connectorid="/providers/Microsoft.PowerApps/apis/shared_sharepointonline" />
-  </connectionreferences>
+  ${flowsOnly || (!coreOnly && !appOnly && !rolesOnly && !envOnly) ? `<connectionreferences>
+    <connectionreference connectionreferencelogicalname="td_sharedcommondataserviceforapps">
+      <connectionreferencedisplayname>Microsoft Dataverse</connectionreferencedisplayname><connectorid>/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps</connectorid><iscustomizable>1</iscustomizable><statecode>0</statecode><statuscode>1</statuscode>
+    </connectionreference>
+    <connectionreference connectionreferencelogicalname="td_sharedapprovals">
+      <connectionreferencedisplayname>Approvals</connectionreferencedisplayname><connectorid>/providers/Microsoft.PowerApps/apis/shared_approvals</connectorid><iscustomizable>1</iscustomizable><statecode>0</statecode><statuscode>1</statuscode>
+    </connectionreference>
+    <connectionreference connectionreferencelogicalname="td_sharedoffice365">
+      <connectionreferencedisplayname>Office 365 Outlook</connectionreferencedisplayname><connectorid>/providers/Microsoft.PowerApps/apis/shared_office365</connectorid><iscustomizable>1</iscustomizable><statecode>0</statecode><statuscode>1</statuscode>
+    </connectionreference>
+    <connectionreference connectionreferencelogicalname="td_sharedsharepointonline">
+      <connectionreferencedisplayname>SharePoint</connectionreferencedisplayname><connectorid>/providers/Microsoft.PowerApps/apis/shared_sharepointonline</connectorid><iscustomizable>1</iscustomizable><statecode>0</statecode><statuscode>1</statuscode>
+    </connectionreference>
+  </connectionreferences>` : ""}
   <CustomControls />
   <SolutionPluginAssemblies />
   <EntityDataProviders />
@@ -237,6 +287,16 @@ fs.writeFileSync(path.join(solution, "Other", "Customizations.xml"), `<?xml vers
 </ImportExportXml>`);
 
 const components = Object.keys(entities).map(name => `<RootComponent type="1" schemaName="${name}" behavior="0" />`).join("");
+const environmentComponents = [
+  `<RootComponent type="380" schemaName="td_SingleApprovalThreshold" behavior="0" />`,
+  `<RootComponent type="380" schemaName="td_SharePointSiteUrl" behavior="0" />`,
+  `<RootComponent type="380" schemaName="td_ApprovalReminderHours" behavior="0" />`,
+  `<RootComponent type="380" schemaName="td_OutlookSenderMailbox" behavior="0" />`,
+  `<RootComponent type="381" id="{10000000-0000-0000-0000-000000000001}" behavior="0" />`,
+  `<RootComponent type="381" id="{10000000-0000-0000-0000-000000000002}" behavior="0" />`,
+  `<RootComponent type="381" id="{10000000-0000-0000-0000-000000000003}" behavior="0" />`,
+  `<RootComponent type="381" id="{10000000-0000-0000-0000-000000000004}" behavior="0" />`
+].join("");
 fs.writeFileSync(path.join(solution, "Other", "Solution.xml"), `<?xml version="1.0" encoding="utf-8"?>
 <ImportExportXml version="9.1.0.643" SolutionPackageVersion="9.1" languagecode="1033" generatedBy="TravelDeskLab" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <SolutionManifest>
@@ -252,7 +312,7 @@ fs.writeFileSync(path.join(solution, "Other", "Solution.xml"), `<?xml version="1
       <CustomizationPrefix>td</CustomizationPrefix><CustomizationOptionValuePrefix>79571</CustomizationOptionValuePrefix>
       <Addresses />
     </Publisher>
-    <RootComponents>${components}<RootComponent type="9" schemaName="td_status_options" behavior="0" /><RootComponent type="9" schemaName="td_category_options" behavior="0" /><RootComponent type="9" schemaName="td_stage_options" behavior="0" /><RootComponent type="9" schemaName="td_decision_options" behavior="0" /><RootComponent type="9" schemaName="td_severity_options" behavior="0" /><RootComponent type="20" id="{00000000-0000-0000-0000-000000000001}" behavior="0" /><RootComponent type="20" id="{00000000-0000-0000-0000-000000000002}" behavior="0" /><RootComponent type="20" id="{00000000-0000-0000-0000-000000000003}" behavior="0" /><RootComponent type="20" id="{00000000-0000-0000-0000-000000000004}" behavior="0" /><RootComponent type="29" id="{f3a4f4c1-d7b2-4f20-b08a-cf4ca5c2b001}" behavior="0" /><RootComponent type="29" id="{f3a4f4c1-d7b2-4f20-b08a-cf4ca5c2b002}" behavior="0" /></RootComponents>
+    <RootComponents>${components}${envOnly ? environmentComponents : appOnly ? `<RootComponent type="300" schemaName="td_traveldesk_00001" behavior="0" />` : rolesOnly ? `<RootComponent type="20" id="{00000000-0000-0000-0000-000000000001}" behavior="0" /><RootComponent type="20" id="{00000000-0000-0000-0000-000000000002}" behavior="0" /><RootComponent type="20" id="{00000000-0000-0000-0000-000000000003}" behavior="0" /><RootComponent type="20" id="{00000000-0000-0000-0000-000000000004}" behavior="0" />` : flowsOnly ? `<RootComponent type="29" id="{f3a4f4c1-d7b2-4f20-b08a-cf4ca5c2b001}" behavior="0" /><RootComponent type="29" id="{f3a4f4c1-d7b2-4f20-b08a-cf4ca5c2b002}" behavior="0" />` : coreOnly ? "" : `${environmentComponents}<RootComponent type="20" id="{00000000-0000-0000-0000-000000000001}" behavior="0" /><RootComponent type="20" id="{00000000-0000-0000-0000-000000000002}" behavior="0" /><RootComponent type="20" id="{00000000-0000-0000-0000-000000000003}" behavior="0" /><RootComponent type="20" id="{00000000-0000-0000-0000-000000000004}" behavior="0" /><RootComponent type="29" id="{f3a4f4c1-d7b2-4f20-b08a-cf4ca5c2b001}" behavior="0" /><RootComponent type="29" id="{f3a4f4c1-d7b2-4f20-b08a-cf4ca5c2b002}" behavior="0" /><RootComponent type="300" schemaName="td_traveldesk_00001" behavior="0" />`}</RootComponents>
     <MissingDependencies />
   </SolutionManifest>
 </ImportExportXml>`);
@@ -262,9 +322,17 @@ fs.mkdirSync(flowDirectory, { recursive: true });
 const solutionFlowDirectory = path.join(solution, "Workflows");
 const roleDirectory = path.join(solution, "Roles");
 const optionSetDirectory = path.join(solution, "OptionSets");
+const envDirectory = path.join(solution, "EnvironmentVariables");
 fs.mkdirSync(solutionFlowDirectory, { recursive: true });
 fs.mkdirSync(roleDirectory, { recursive: true });
 fs.mkdirSync(optionSetDirectory, { recursive: true });
+fs.mkdirSync(envDirectory, { recursive: true });
+fs.rmSync(envDirectory, { recursive: true, force: true });
+fs.mkdirSync(envDirectory, { recursive: true });
+fs.rmSync(path.join(solution, "environmentvariabledefinitions"), { recursive: true, force: true });
+for (const existing of fs.readdirSync(optionSetDirectory)) {
+  fs.rmSync(path.join(optionSetDirectory, existing), { recursive: true, force: true });
+}
 [
   ["td_travel_employee", "Travel Desk Employee", 1],
   ["td_travel_manager", "Travel Desk Manager", 2],
@@ -272,31 +340,56 @@ fs.mkdirSync(optionSetDirectory, { recursive: true });
   ["td_travel_admin", "Travel Desk Admin", 4]
 ].forEach(([id, label, number]) => fs.writeFileSync(path.join(roleDirectory, `${id}.xml`),
   `<?xml version="1.0" encoding="utf-8"?>\n<Role id="{00000000-0000-0000-0000-00000000000${number}}" name="${label}" isinherited="1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><IsCustomizable>1</IsCustomizable><RolePrivileges>${[
-    ["Read", number === 1 ? "Basic" : number === 2 ? "Local" : "Global", "td_travelrequest"],
-    ["Write", number === 1 ? "Basic" : number === 2 ? "Local" : "Global", "td_travelrequest"],
-    ["Create", number === 1 ? "Basic" : number === 4 ? "Global" : "None", "td_travelrequest"],
-    ["Read", number === 3 ? "Global" : "Basic", "td_approvalrecord"],
+    ["Read", "Global", "td_travelrequest"],
+    ["Write", "Global", "td_travelrequest"],
+    ["Create", number === 1 || number === 4 ? "Global" : "None", "td_travelrequest"],
+    ["Read", "Global", "td_approvalrecord"],
     ["Write", number === 3 || number === 2 ? "Global" : "None", "td_approvalrecord"],
     ["Create", number === 3 || number === 2 ? "Global" : "None", "td_approvalrecord"],
-    ["Read", number === 4 ? "Global" : "Basic", "td_auditlog"],
+    ["Read", "Global", "td_auditlog"],
     ["Write", number === 4 ? "Global" : "None", "td_travelpolicy"],
     ["Read", "Global", "td_travelpolicy"],
     ["Create", number === 4 ? "Global" : "None", "td_travelpolicy"]
   ].filter(([, level]) => level !== "None").map(([action, level, entity]) => `<RolePrivilege name="prv${action}${entity}" level="${level}" />`).join("")}</RolePrivileges></Role>`));
-Object.entries(optionValues).forEach(([name, values]) => fs.writeFileSync(path.join(optionSetDirectory, `${name}.xml`),
-  `<?xml version="1.0" encoding="utf-8"?>\n<optionset Name="${name}" localizedName="${name}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><OptionSetType>picklist</OptionSetType><IsGlobal>1</IsGlobal><IntroducedVersion>1.0.0.0</IntroducedVersion><IsCustomizable>1</IsCustomizable><ExternalTypeName></ExternalTypeName><displaynames><displayname description="${name}" languagecode="1033" /></displaynames><options>${values.map(([text, value]) => `<option value="${value}" ExternalValue=""><labels><label description="${text}" languagecode="1033" /></labels><Descriptions><Description description="" languagecode="1033" /></Descriptions></option>`).join("")}</options></optionset>`));
+
+const environmentVariables = [
+  ["td_SingleApprovalThreshold", "Single Approval Threshold", "1000", "100000001", "10000000-0000-0000-0000-000000000001"],
+  ["td_SharePointSiteUrl", "SharePoint Site URL", "https://tenant.sharepoint.com/sites/travel-desk", "100000000", "10000000-0000-0000-0000-000000000002"],
+  ["td_ApprovalReminderHours", "Approval Reminder Hours", "24", "100000001", "10000000-0000-0000-0000-000000000003"],
+  ["td_OutlookSenderMailbox", "Outlook Sender Mailbox", "travel-desk-notifications@example.invalid", "100000000", "10000000-0000-0000-0000-000000000004"]
+];
+for (const [schema, display, value, type] of environmentVariables) {
+  fs.writeFileSync(path.join(envDirectory, `${schema}.xml`), `<?xml version="1.0" encoding="utf-8"?>
+<Definition IntroducedVersion="1.0.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SchemaName>${schema}</SchemaName><IsRequired>0</IsRequired><Type>${type}</Type><DefaultValue>${xmlEscape(value)}</DefaultValue>
+  <DisplayName><LocalizedNames><LocalizedName description="${display}" languagecode="1033" /></LocalizedNames></DisplayName>
+  <Description><LocalizedNames><LocalizedName description="${display}" languagecode="1033" /></LocalizedNames></Description>
+</Definition>`);
+}
+fs.writeFileSync(path.join(envDirectory, "environment_variable_values.json"), JSON.stringify({
+  EnvironmentVariableValues: environmentVariables.map(([schema,, value,, valueId]) => ({
+    "EnvironmentVariableDefinition.SchemaName": schema, EnvironmentVariableValueId: valueId, Value: value
+  }))
+}, null, 2));
+
 const routeFlow = {
   properties: {
     displayName: "TD - Travel Request Approval Orchestrator",
     state: "Stopped",
     connectionReferences: {
-      td_sharedcommondataserviceforapps: { connectionName: "td_sharedcommondataserviceforapps", api: { name: "shared_commondataserviceforapps" }, runtimeSource: "embedded" },
-      td_sharedapprovals: { connectionName: "td_sharedapprovals", api: { name: "shared_approvals" }, runtimeSource: "embedded" },
-      td_sharedoffice365: { connectionName: "td_sharedoffice365", api: { name: "shared_office365" }, runtimeSource: "embedded" }
+      td_sharedcommondataserviceforapps: { connection: { connectionReferenceLogicalName: "td_sharedcommondataserviceforapps" }, api: { name: "shared_commondataserviceforapps" }, runtimeSource: "embedded" },
+      td_sharedapprovals: { connection: { connectionReferenceLogicalName: "td_sharedapprovals" }, api: { name: "shared_approvals" }, runtimeSource: "embedded" },
+      td_sharedoffice365: { connection: { connectionReferenceLogicalName: "td_sharedoffice365" }, api: { name: "shared_office365" }, runtimeSource: "embedded" }
     },
     definition: {
       $schema: "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
       contentVersion: "1.0.0.0",
+      parameters: {
+        "$connections": { defaultValue: {}, type: "Object" },
+        "$authentication": { defaultValue: {}, type: "SecureObject" },
+        "td_SingleApprovalThreshold": { defaultValue: "1000", type: "String" },
+        "td_OutlookSenderMailbox": { defaultValue: "travel-desk-notifications@example.invalid", type: "String" }
+      },
       triggers: {
         When_request_submitted_or_resubmitted: {
           type: "OpenApiConnectionWebhook",
@@ -341,6 +434,7 @@ const routeFlow = {
     }
   }
 };
+routeFlow.schemaVersion = "1.0.0.0";
 const orchestratorActions = routeFlow.properties.definition.actions.Scope_Try.actions.Guard_idempotency.else.actions;
 orchestratorActions.Manager_approval.runAfter = { Log_started: ["Succeeded"] };
 const financeRoute = orchestratorActions.Route_finance_if_required;
@@ -438,12 +532,18 @@ const reminderFlow = {
     displayName: "TD - Overdue Approval Reminder",
     state: "Stopped",
     connectionReferences: {
-      td_sharedcommondataserviceforapps: { connectionName: "td_sharedcommondataserviceforapps", api: { name: "shared_commondataserviceforapps" }, runtimeSource: "embedded" },
-      td_sharedoffice365: { connectionName: "td_sharedoffice365", api: { name: "shared_office365" }, runtimeSource: "embedded" }
+      td_sharedcommondataserviceforapps: { connection: { connectionReferenceLogicalName: "td_sharedcommondataserviceforapps" }, api: { name: "shared_commondataserviceforapps" }, runtimeSource: "embedded" },
+      td_sharedoffice365: { connection: { connectionReferenceLogicalName: "td_sharedoffice365" }, api: { name: "shared_office365" }, runtimeSource: "embedded" }
     },
     definition: {
       triggers: {
         Recurrence: { type: "Recurrence", recurrence: { frequency: "Hour", interval: 12 } }
+      },
+      parameters: {
+        "$connections": { defaultValue: {}, type: "Object" },
+        "$authentication": { defaultValue: {}, type: "SecureObject" },
+        "td_ApprovalReminderHours": { defaultValue: "24", type: "String" },
+        "td_OutlookSenderMailbox": { defaultValue: "travel-desk-notifications@example.invalid", type: "String" }
       },
       actions: {
         List_pending_requests: {
@@ -491,7 +591,8 @@ const reminderFlow = {
         }
       }
     }
-  }
+  },
+  schemaVersion: "1.0.0.0"
 };
 fs.writeFileSync(path.join(flowDirectory, "TD-ApprovalReminder.definition.json"), JSON.stringify(reminderFlow, null, 2));
 
@@ -622,5 +723,14 @@ const dax = `table TravelDeskMetrics
     measure 'Monthly Expense Trend' =
         [Total Travel Expenses]`;
 fs.writeFileSync(path.join(pbi, "TravelDesk.SemanticModel", "definition", "tables", "TravelDeskMetrics.tmdl"), dax);
+
+if (coreOnly || appOnly || rolesOnly || flowsOnly || envOnly) {
+  const staging = path.join(root, "artifacts", "core-source");
+  fs.rmSync(staging, { recursive: true, force: true });
+  fs.cpSync(solution, staging, { recursive: true });
+  if (!rolesOnly) fs.rmSync(path.join(staging, "Roles"), { recursive: true, force: true });
+  if (!flowsOnly) fs.rmSync(path.join(staging, "Workflows"), { recursive: true, force: true });
+  if (!appOnly) fs.rmSync(path.join(staging, "CanvasApps"), { recursive: true, force: true });
+}
 
 console.log(JSON.stringify({ generatedAt: stamp, solution, tables: Object.keys(entities), status: "generated" }, null, 2));

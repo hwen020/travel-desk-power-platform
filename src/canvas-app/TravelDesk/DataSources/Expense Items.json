@@ -1,0 +1,24 @@
+[
+  {
+    "CdsFCBContext": "{\"FileType\":true,\"ImageExternalStorage\":true}",
+    "EntitySetName": "td_expenseitems",
+    "IsHidden": false,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "LogicalName": "td_expenseitem",
+    "MaxGetRowsCount": 500,
+    "Name": "Expense Items",
+    "NativeCDSDataSourceInfoNameMapping": {
+      "td_expenseitemid": "Expense Item",
+      "td_name": "Expense Description",
+      "td_travelrequestid": "Travel Request",
+      "td_category": "Expense Category",
+      "td_amount": "Amount",
+      "td_expensedate": "Expense Date",
+      "td_receiptreference": "Receipt Reference",
+      "td_sharepointitemid": "SharePoint Item ID"
+    },
+    "PreferredName": "Expense Items",
+    "Type": "NativeCDSDataSourceInfo"
+  }
+]

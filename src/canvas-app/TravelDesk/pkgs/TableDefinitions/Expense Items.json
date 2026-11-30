@@ -1,0 +1,10 @@
+{
+  "DatasetName": "default.cds",
+  "EntityName": "Expense Items",
+  "InstanceUrl": "https://example.invalid/",
+  "LocalReferenceDSJson": {
+    "entitySetName": "td_expenseitems",
+    "logicalName": "td_expenseitem"
+  },
+  "state": "Configured"
+}

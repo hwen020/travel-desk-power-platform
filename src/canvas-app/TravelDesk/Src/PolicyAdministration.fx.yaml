@@ -1,0 +1,65 @@
+PolicyAdministration As screen:
+    Fill: =RGBA(245, 248, 252, 1)
+    LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+
+    lblHeaderPolicyAdministration As label:
+        Align: =Align.Left
+        Fill: =RGBA(0, 103, 184, 1)
+        Color: =RGBA(255, 255, 255, 1)
+        Font: =Font.'Segoe UI'
+        FontWeight: =FontWeight.Bold
+        Height: =72
+        Size: =24
+        Text: ="Travel Desk — Policy Administration"
+        Width: =App.Width
+        X: =0
+        Y: =0
+        ZIndex: =1
+
+    btnHomePolicyAdministration As button:
+        Fill: =RGBA(255, 255, 255, 1)
+        Color: =RGBA(0, 103, 184, 1)
+        Height: =44
+        OnSelect: =Navigate(EmployeeDashboard, ScreenTransition.Fade)
+        Text: ="Home"
+        Width: =100
+        X: =App.Width-Self.Width-20
+        Y: =14
+        ZIndex: =2
+
+    lblPolicyAdministrationTitle As label:
+        FontWeight: =FontWeight.Semibold
+        Height: =50
+        Size: =20
+        Text: ="Travel Policies"
+        Width: =App.Width-40
+        X: =20
+        Y: =82
+        ZIndex: =3
+
+    "galPolicyAdministrationItems As gallery.'BrowseLayout_Vertical_TwoTextVariant_ver5.0'":
+        Height: =App.Height-150
+        Items: ='Travel Policies'
+        Layout: =Layout.Vertical
+        TemplateSize: =100
+        Width: =App.Width-40
+        X: =20
+        Y: =140
+        ZIndex: =4
+
+        lblPolicyAdministrationItem As label:
+            Height: =40
+            Text: =ThisItem.'Policy Name'
+            Width: =Parent.TemplateWidth-40
+            X: =20
+            Y: =10
+            ZIndex: =1
+
+        lblPolicyAdministrationStatus As label:
+            Color: =RGBA(96,94,92,1)
+            Height: =32
+            Text: ="Request cap $" & Text(ThisItem.'Request Cap') & " • Finance above $" & Text(ThisItem.'Single Approval Threshold')
+            Width: =Parent.TemplateWidth-40
+            X: =20
+            Y: =50
+            ZIndex: =2

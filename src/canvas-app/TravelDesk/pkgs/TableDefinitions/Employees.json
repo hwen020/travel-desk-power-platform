@@ -1,0 +1,10 @@
+{
+  "DatasetName": "default.cds",
+  "EntityName": "Employees",
+  "InstanceUrl": "https://example.invalid/",
+  "LocalReferenceDSJson": {
+    "entitySetName": "td_employees",
+    "logicalName": "td_employee"
+  },
+  "state": "Configured"
+}

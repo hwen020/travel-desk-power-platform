@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definition IntroducedVersion="1.0.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SchemaName>td_SharePointSiteUrl</SchemaName><IsRequired>0</IsRequired><Type>100000000</Type><DefaultValue>https://tenant.sharepoint.com/sites/travel-desk</DefaultValue>
+  <DisplayName><LocalizedNames><LocalizedName description="SharePoint Site URL" languagecode="1033" /></LocalizedNames></DisplayName>
+  <Description><LocalizedNames><LocalizedName description="SharePoint Site URL" languagecode="1033" /></LocalizedNames></Description>
+</Definition>

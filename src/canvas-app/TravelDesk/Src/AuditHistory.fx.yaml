@@ -1,0 +1,65 @@
+AuditHistory As screen:
+    Fill: =RGBA(245, 248, 252, 1)
+    LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+
+    lblHeaderAuditHistory As label:
+        Align: =Align.Left
+        Fill: =RGBA(0, 103, 184, 1)
+        Color: =RGBA(255, 255, 255, 1)
+        Font: =Font.'Segoe UI'
+        FontWeight: =FontWeight.Bold
+        Height: =72
+        Size: =24
+        Text: ="Travel Desk — Audit History"
+        Width: =App.Width
+        X: =0
+        Y: =0
+        ZIndex: =1
+
+    btnHomeAuditHistory As button:
+        Fill: =RGBA(255, 255, 255, 1)
+        Color: =RGBA(0, 103, 184, 1)
+        Height: =44
+        OnSelect: =Navigate(EmployeeDashboard, ScreenTransition.Fade)
+        Text: ="Home"
+        Width: =100
+        X: =App.Width-Self.Width-20
+        Y: =14
+        ZIndex: =2
+
+    lblAuditHistoryTitle As label:
+        FontWeight: =FontWeight.Semibold
+        Height: =50
+        Size: =20
+        Text: ="Audit History"
+        Width: =App.Width-40
+        X: =20
+        Y: =82
+        ZIndex: =3
+
+    "galAuditHistoryItems As gallery.'BrowseLayout_Vertical_TwoTextVariant_ver5.0'":
+        Height: =App.Height-150
+        Items: =Sort('Audit Logs','Occurred On',SortOrder.Descending)
+        Layout: =Layout.Vertical
+        TemplateSize: =100
+        Width: =App.Width-40
+        X: =20
+        Y: =140
+        ZIndex: =4
+
+        lblAuditHistoryItem As label:
+            Height: =40
+            Text: =ThisItem.'Event Name'
+            Width: =Parent.TemplateWidth-40
+            X: =20
+            Y: =10
+            ZIndex: =1
+
+        lblAuditHistoryStatus As label:
+            Color: =RGBA(96,94,92,1)
+            Height: =32
+            Text: =Text(ThisItem.'Occurred On',DateTimeFormat.ShortDateTime) & " • " & ThisItem.Action
+            Width: =Parent.TemplateWidth-40
+            X: =20
+            Y: =50
+            ZIndex: =2

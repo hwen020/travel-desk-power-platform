@@ -1,0 +1,72 @@
+ExpenseItems As screen:
+    Fill: =RGBA(245, 248, 252, 1)
+    LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+
+    lblHeaderExpenseItems As label:
+        Align: =Align.Left
+        Fill: =RGBA(0, 103, 184, 1)
+        Color: =RGBA(255, 255, 255, 1)
+        Font: =Font.'Segoe UI'
+        FontWeight: =FontWeight.Bold
+        Height: =72
+        Size: =24
+        Text: ="Travel Desk — Expense Items"
+        Width: =App.Width
+        X: =0
+        Y: =0
+        ZIndex: =1
+
+    btnHomeExpenseItems As button:
+        Fill: =RGBA(255, 255, 255, 1)
+        Color: =RGBA(0, 103, 184, 1)
+        Height: =44
+        OnSelect: =Navigate(EmployeeDashboard, ScreenTransition.Fade)
+        Text: ="Home"
+        Width: =100
+        X: =App.Width-Self.Width-20
+        Y: =14
+        ZIndex: =2
+
+    lblExpenseItemsTitle As label:
+        FontWeight: =FontWeight.Semibold
+        Height: =50
+        Size: =20
+        Text: ="Expense Items"
+        Width: =App.Width-40
+        X: =20
+        Y: =82
+        ZIndex: =3
+
+    "galExpenseItemsItems As gallery.'BrowseLayout_Vertical_TwoTextVariant_ver5.0'":
+        Height: =App.Height-150
+        Items: =Expense Items
+        Layout: =Layout.Vertical
+        TemplateSize: =100
+        Width: =App.Width-40
+        X: =20
+        Y: =140
+        ZIndex: =4
+
+        lblExpenseItemsItem As label:
+            Height: =40
+            Text: =ThisItem.'Expense Description'
+            Width: =Parent.TemplateWidth-40
+            X: =20
+            Y: =10
+            ZIndex: =1
+
+        lblExpenseItemsStatus As label:
+            Color: =RGBA(96,94,92,1)
+            Height: =32
+            Text: ="$" & Text(ThisItem.Amount)
+            Width: =Parent.TemplateWidth-40
+            X: =20
+            Y: =50
+            ZIndex: =2
+
+    btnExpense As button:
+        OnSelect: =Patch('Expense Items',Defaults('Expense Items'),{'Expense Description':"New fictional receipt",'Expense Date':Today(),Amount:25.00})
+        Text: ="Add Test Expense"
+        X: =App.Width-Self.Width-20
+        Y: =App.Height-Self.Height-20
+        ZIndex: =5

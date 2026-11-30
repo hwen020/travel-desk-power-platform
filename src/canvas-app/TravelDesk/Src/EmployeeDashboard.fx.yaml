@@ -1,0 +1,79 @@
+EmployeeDashboard As screen:
+    Fill: =RGBA(245, 248, 252, 1)
+    LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+
+    lblHeaderEmployeeDashboard As label:
+        Align: =Align.Left
+        Fill: =RGBA(0, 103, 184, 1)
+        Color: =RGBA(255, 255, 255, 1)
+        Font: =Font.'Segoe UI'
+        FontWeight: =FontWeight.Bold
+        Height: =72
+        Size: =24
+        Text: ="Travel Desk — Employee Dashboard"
+        Width: =App.Width
+        X: =0
+        Y: =0
+        ZIndex: =1
+
+    btnHomeEmployeeDashboard As button:
+        Fill: =RGBA(255, 255, 255, 1)
+        Color: =RGBA(0, 103, 184, 1)
+        Height: =44
+        OnSelect: =Navigate(EmployeeDashboard, ScreenTransition.Fade)
+        Text: ="Home"
+        Width: =100
+        X: =App.Width-Self.Width-20
+        Y: =14
+        ZIndex: =2
+
+    btnNew As button:
+        Fill: =RGBA(0, 120, 212, 1)
+        Height: =64
+        OnSelect: =Navigate(NewTravelRequest, ScreenTransition.Cover)
+        Size: =18
+        Text: ="New Travel Request"
+        Width: =If(App.Width < 640, App.Width-40, 280)
+        X: =20
+        Y: =100
+        ZIndex: =3
+
+    btnHistory As button:
+        Fill: =RGBA(16, 124, 16, 1)
+        Height: =64
+        OnSelect: =Navigate(RequestHistory, ScreenTransition.Cover)
+        Text: ="Request History"
+        Width: =If(App.Width < 640, App.Width-40, 280)
+        X: =If(App.Width < 640, 20, 320)
+        Y: =If(App.Width < 640, 180, 100)
+        ZIndex: =4
+
+    btnManager As button:
+        Height: =56
+        OnSelect: =Navigate(ManagerApproval, ScreenTransition.Cover)
+        Text: ="Manager Workbench"
+        Visible: =varCurrentRole = "Manager" Or varCurrentRole = "Administrator"
+        Width: =240
+        X: =20
+        Y: =280
+        ZIndex: =5
+
+    btnFinance As button:
+        Height: =56
+        OnSelect: =Navigate(FinanceApproval, ScreenTransition.Cover)
+        Text: ="Finance Workbench"
+        Visible: =varCurrentRole = "Finance" Or varCurrentRole = "Administrator"
+        Width: =240
+        X: =280
+        Y: =280
+        ZIndex: =6
+
+    btnPolicy As button:
+        Height: =56
+        OnSelect: =Navigate(PolicyAdministration, ScreenTransition.Cover)
+        Text: ="Policy Administration"
+        Visible: =varCurrentRole = "Administrator"
+        Width: =240
+        X: =540
+        Y: =280
+        ZIndex: =7

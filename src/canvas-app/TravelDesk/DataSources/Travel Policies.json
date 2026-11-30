@@ -1,0 +1,22 @@
+[
+  {
+    "CdsFCBContext": "{\"FileType\":true,\"ImageExternalStorage\":true}",
+    "EntitySetName": "td_travelpolicies",
+    "IsHidden": false,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "LogicalName": "td_travelpolicy",
+    "MaxGetRowsCount": 500,
+    "Name": "Travel Policies",
+    "NativeCDSDataSourceInfoNameMapping": {
+      "td_travelpolicyid": "Travel Policy",
+      "td_name": "Policy Name",
+      "td_singleapprovalthreshold": "Single Approval Threshold",
+      "td_requestcap": "Request Cap",
+      "td_dailyhotelcap": "Daily Hotel Cap",
+      "td_active": "Active"
+    },
+    "PreferredName": "Travel Policies",
+    "Type": "NativeCDSDataSourceInfo"
+  }
+]

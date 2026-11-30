@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>td_traveldesk_00001</Name>
+  <AppVersion>20261130T211910.8Z</AppVersion>
+  <Status>Ready</Status>
+  <CreatedByClientVersion>3.26111.14.0</CreatedByClientVersion>
+  <MinClientVersion>3.26111.14.0</MinClientVersion>
+  <Tags>{"primaryDeviceWidth":"1366","primaryDeviceHeight":"768","supportsPortrait":"true","supportsLandscape":"true","primaryFormFactor":"Tablet","showStatusBar":"false","hasComponent":"false","isUnifiedRootApp":"false","sienaVersion":"20261130T000000Z-3.26111.14.0"}</Tags>
+  <IsCdsUpgraded>0</IsCdsUpgraded>
+  <GalleryItemId xsi:nil="true"></GalleryItemId>
+  <BackgroundColor>RGBA(0,103,184,1)</BackgroundColor>
+  <DisplayName>Travel Desk</DisplayName>
+  <Description>Enterprise travel request and expense approval Canvas App.</Description>
+  <CommitMessage xsi:nil="true"></CommitMessage><Publisher></Publisher>
+  <AuthorizationReferences>[]</AuthorizationReferences><ConnectionReferences>{}</ConnectionReferences>
+  <DatabaseReferences>{"default.cds":{"databaseDetails":{"referenceType":"Environmental","environmentName":"default.cds","overrideValues":{"status":"NotSpecified"}},"dataSources":{"Travel Requests":{"entitySetName":"td_travelrequests","logicalName":"td_travelrequest"},"Expense Items":{"entitySetName":"td_expenseitems","logicalName":"td_expenseitem"},"Travel Policies":{"entitySetName":"td_travelpolicies","logicalName":"td_travelpolicy"},"Approval Records":{"entitySetName":"td_approvalrecords","logicalName":"td_approvalrecord"},"Audit Logs":{"entitySetName":"td_auditlogs","logicalName":"td_auditlog"},"Employees":{"entitySetName":"td_employees","logicalName":"td_employee"}}}}</DatabaseReferences>
+  <AppComponents>[]</AppComponents><AppComponentDependencies>[]</AppComponentDependencies>
+  <CanConsumeAppPass>1</CanConsumeAppPass><CanvasAppType>0</CanvasAppType><BypassConsent>0</BypassConsent>
+  <AdminControlBypassConsent>0</AdminControlBypassConsent><EmbeddedApp xsi:nil="true"></EmbeddedApp>
+  <IntroducedVersion>1.1.0.0</IntroducedVersion>
+  <CdsDependencies>{"cdsdependencies":[{"logicalname":"td_travelrequest","componenttype":1},{"logicalname":"td_expenseitem","componenttype":1},{"logicalname":"td_travelpolicy","componenttype":1},{"logicalname":"td_approvalrecord","componenttype":1},{"logicalname":"td_auditlog","componenttype":1},{"logicalname":"td_employee","componenttype":1}]}</CdsDependencies>
+  <IsCustomizable>1</IsCustomizable><BackgroundImageUri>/CanvasApps/td_traveldesk_00001_BackgroundImageUri</BackgroundImageUri>
+  <DocumentUri>/CanvasApps/td_traveldesk_00001_DocumentUri.msapp</DocumentUri>
+</CanvasApp>

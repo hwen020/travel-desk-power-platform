@@ -1,0 +1,10 @@
+{
+  "DatasetName": "default.cds",
+  "EntityName": "Travel Requests",
+  "InstanceUrl": "https://example.invalid/",
+  "LocalReferenceDSJson": {
+    "entitySetName": "td_travelrequests",
+    "logicalName": "td_travelrequest"
+  },
+  "state": "Configured"
+}

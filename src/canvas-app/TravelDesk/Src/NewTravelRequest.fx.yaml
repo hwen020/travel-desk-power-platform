@@ -1,0 +1,72 @@
+NewTravelRequest As screen:
+    Fill: =RGBA(245, 248, 252, 1)
+    LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+
+    lblHeaderNewTravelRequest As label:
+        Align: =Align.Left
+        Fill: =RGBA(0, 103, 184, 1)
+        Color: =RGBA(255, 255, 255, 1)
+        Font: =Font.'Segoe UI'
+        FontWeight: =FontWeight.Bold
+        Height: =72
+        Size: =24
+        Text: ="Travel Desk — New Travel Request"
+        Width: =App.Width
+        X: =0
+        Y: =0
+        ZIndex: =1
+
+    btnHomeNewTravelRequest As button:
+        Fill: =RGBA(255, 255, 255, 1)
+        Color: =RGBA(0, 103, 184, 1)
+        Height: =44
+        OnSelect: =Navigate(EmployeeDashboard, ScreenTransition.Fade)
+        Text: ="Home"
+        Width: =100
+        X: =App.Width-Self.Width-20
+        Y: =14
+        ZIndex: =2
+
+    txtDestination As text:
+        HintText: ="Destination"
+        Width: =Min(600,App.Width-40)
+        X: =20
+        Y: =100
+        ZIndex: =3
+
+    txtPurpose As text:
+        HintText: ="Business purpose"
+        Mode: =TextMode.MultiLine
+        Height: =90
+        Width: =Min(600,App.Width-40)
+        X: =20
+        Y: =170
+        ZIndex: =4
+
+    txtAmount As text:
+        HintText: ="Estimated amount"
+        Format: =TextFormat.Number
+        Width: =280
+        X: =20
+        Y: =280
+        ZIndex: =5
+
+    dtStart As datePicker:
+        Width: =280
+        X: =20
+        Y: =350
+        ZIndex: =6
+
+    dtEnd As datePicker:
+        Width: =280
+        X: =320
+        Y: =350
+        ZIndex: =7
+
+    btnSubmit As button:
+        OnSelect: =If(IsBlank(txtDestination.Text) Or IsBlank(txtPurpose.Text) Or Value(txtAmount.Text)<=0 Or dtStart.SelectedDate>dtEnd.SelectedDate,Notify("Complete the request. Amount must be positive and dates must be valid.",NotificationType.Error),Set(varPolicy,First(Filter('Travel Policies',Active=true)));If(Value(txtAmount.Text)>varPolicy.'Request Cap',Notify("Request exceeds policy cap.",NotificationType.Error),Set(varNewRequest,Patch('Travel Requests',Defaults('Travel Requests'),{'Request Number':"TD-"&Text(Now(),"yyyymmdd-hhmmss"),Destination:txtDestination.Text,'Business Purpose':txtPurpose.Text,'Start Date':dtStart.SelectedDate,'End Date':dtEnd.SelectedDate,'Estimated Amount':Value(txtAmount.Text),'Submission Version':1,'Idempotency Key':GUID(),'Submitted On':Now()}));Notify("Request submitted.",NotificationType.Success);Navigate(RequestHistory,ScreenTransition.Fade)))
+        Text: ="Submit Request"
+        Width: =240
+        X: =20
+        Y: =440
+        ZIndex: =8

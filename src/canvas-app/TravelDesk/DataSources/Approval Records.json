@@ -1,0 +1,25 @@
+[
+  {
+    "CdsFCBContext": "{\"FileType\":true,\"ImageExternalStorage\":true}",
+    "EntitySetName": "td_approvalrecords",
+    "IsHidden": false,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "LogicalName": "td_approvalrecord",
+    "MaxGetRowsCount": 500,
+    "Name": "Approval Records",
+    "NativeCDSDataSourceInfoNameMapping": {
+      "td_approvalrecordid": "Approval Record",
+      "td_name": "Approval Number",
+      "td_travelrequestid": "Travel Request",
+      "td_stage": "Approval Stage",
+      "td_decision": "Decision",
+      "td_approverobjectid": "Approver Object ID",
+      "td_approvedat": "Approved At",
+      "td_comment": "Comment",
+      "td_durationminutes": "Duration Minutes"
+    },
+    "PreferredName": "Approval Records",
+    "Type": "NativeCDSDataSourceInfo"
+  }
+]

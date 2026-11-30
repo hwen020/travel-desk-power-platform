@@ -1,0 +1,27 @@
+[
+  {
+    "CdsFCBContext": "{\"FileType\":true,\"ImageExternalStorage\":true}",
+    "EntitySetName": "td_auditlogs",
+    "IsHidden": false,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "LogicalName": "td_auditlog",
+    "MaxGetRowsCount": 500,
+    "Name": "Audit Logs",
+    "NativeCDSDataSourceInfoNameMapping": {
+      "td_auditlogid": "Audit Log",
+      "td_name": "Event Name",
+      "td_travelrequestid": "Travel Request",
+      "td_actorobjectid": "Actor Object ID",
+      "td_action": "Action",
+      "td_oldvalue": "Old Value",
+      "td_newvalue": "New Value",
+      "td_correlationid": "Correlation ID",
+      "td_flowrunid": "Flow Run ID",
+      "td_occurredon": "Occurred On",
+      "td_severity": "Severity"
+    },
+    "PreferredName": "Audit Logs",
+    "Type": "NativeCDSDataSourceInfo"
+  }
+]

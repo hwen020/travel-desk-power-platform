@@ -4,21 +4,27 @@
     "state": "Stopped",
     "connectionReferences": {
       "td_sharedcommondataserviceforapps": {
-        "connectionName": "td_sharedcommondataserviceforapps",
+        "connection": {
+          "connectionReferenceLogicalName": "td_sharedcommondataserviceforapps"
+        },
         "api": {
           "name": "shared_commondataserviceforapps"
         },
         "runtimeSource": "embedded"
       },
       "td_sharedapprovals": {
-        "connectionName": "td_sharedapprovals",
+        "connection": {
+          "connectionReferenceLogicalName": "td_sharedapprovals"
+        },
         "api": {
           "name": "shared_approvals"
         },
         "runtimeSource": "embedded"
       },
       "td_sharedoffice365": {
-        "connectionName": "td_sharedoffice365",
+        "connection": {
+          "connectionReferenceLogicalName": "td_sharedoffice365"
+        },
         "api": {
           "name": "shared_office365"
         },
@@ -28,6 +34,24 @@
     "definition": {
       "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
       "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "td_SingleApprovalThreshold": {
+          "defaultValue": "1000",
+          "type": "String"
+        },
+        "td_OutlookSenderMailbox": {
+          "defaultValue": "travel-desk-notifications@example.invalid",
+          "type": "String"
+        }
+      },
       "triggers": {
         "When_request_submitted_or_resubmitted": {
           "type": "OpenApiConnectionWebhook",
@@ -389,5 +413,6 @@
         }
       }
     }
-  }
+  },
+  "schemaVersion": "1.0.0.0"
 }

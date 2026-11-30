@@ -1,0 +1,88 @@
+FinanceApproval As screen:
+    Fill: =RGBA(245, 248, 252, 1)
+    LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+
+    lblHeaderFinanceApproval As label:
+        Align: =Align.Left
+        Fill: =RGBA(0, 103, 184, 1)
+        Color: =RGBA(255, 255, 255, 1)
+        Font: =Font.'Segoe UI'
+        FontWeight: =FontWeight.Bold
+        Height: =72
+        Size: =24
+        Text: ="Travel Desk — Finance Approval"
+        Width: =App.Width
+        X: =0
+        Y: =0
+        ZIndex: =1
+
+    btnHomeFinanceApproval As button:
+        Fill: =RGBA(255, 255, 255, 1)
+        Color: =RGBA(0, 103, 184, 1)
+        Height: =44
+        OnSelect: =Navigate(EmployeeDashboard, ScreenTransition.Fade)
+        Text: ="Home"
+        Width: =100
+        X: =App.Width-Self.Width-20
+        Y: =14
+        ZIndex: =2
+
+    lblFinanceApprovalTitle As label:
+        FontWeight: =FontWeight.Semibold
+        Height: =50
+        Size: =20
+        Text: ="Finance Approval Workbench"
+        Width: =App.Width-40
+        X: =20
+        Y: =82
+        ZIndex: =3
+
+    "galFinanceApprovalItems As gallery.'BrowseLayout_Vertical_TwoTextVariant_ver5.0'":
+        Height: =App.Height-150
+        Items: =Filter('Travel Requests',Text('Request Status')="Request Status (Travel Requests)'.'Pending Finance")
+        Layout: =Layout.Vertical
+        TemplateSize: =100
+        Width: =App.Width-40
+        X: =20
+        Y: =140
+        ZIndex: =4
+
+        lblFinanceApprovalItem As label:
+            Height: =40
+            Text: =ThisItem.'Request Number' & " — " & ThisItem.Destination
+            Width: =Parent.TemplateWidth-40
+            X: =20
+            Y: =10
+            ZIndex: =1
+
+        lblFinanceApprovalStatus As label:
+            Color: =RGBA(96,94,92,1)
+            Height: =32
+            Text: ="$" & Text(ThisItem.'Estimated Amount') & " • " & ThisItem.'Business Purpose'
+            Width: =Parent.TemplateWidth-40
+            X: =20
+            Y: =50
+            ZIndex: =2
+
+    btnApproveFinanceApproval As button:
+        OnSelect: =Patch('Approval Records',Defaults('Approval Records'),{'Approval Number':"APR-"&Text(Now(),"yyyymmddhhmmss"),'Travel Request':galFinanceApprovalItems.Selected,'Approval Stage':"Finance",Decision:"Approved",'Approved At':Now(),'Approver Object ID':User().EntraObjectId});Patch('Travel Requests',galFinanceApprovalItems.Selected,{'Request Status':If("Finance"="Manager" And galFinanceApprovalItems.Selected.'Estimated Amount'>=1000,'Request Status (Travel Requests)'.'Pending Finance','Request Status (Travel Requests)'.Approved)});Patch('Audit Logs',Defaults('Audit Logs'),{'Event Name':"Finance approval",Action:"APPROVED",'Occurred On':Now(),'Correlation ID':galFinanceApprovalItems.Selected.'Idempotency Key'})
+        Text: ="Approve"
+        X: =20
+        Y: =App.Height-Self.Height-20
+        ZIndex: =5
+
+    btnReturnFinanceApproval As button:
+        Fill: =RGBA(202,80,16,1)
+        OnSelect: =Patch('Travel Requests',galFinanceApprovalItems.Selected,{'Request Status':'Request Status (Travel Requests)'.Returned,'Return Reason':"Revision requested"})
+        Text: ="Return"
+        X: =260
+        Y: =App.Height-Self.Height-20
+        ZIndex: =6
+
+    btnRejectFinanceApproval As button:
+        Fill: =RGBA(168,0,0,1)
+        OnSelect: =Patch('Travel Requests',galFinanceApprovalItems.Selected,{'Request Status':'Request Status (Travel Requests)'.Rejected})
+        Text: ="Reject"
+        X: =500
+        Y: =App.Height-Self.Height-20
+        ZIndex: =7

@@ -1,27 +1,129 @@
 <?xml version="1.0" encoding="utf-8"?>
 <EntityRelationships xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <EntityRelationship Name="td_department_employee" Type="OneToMany">
+  <EntityRelationship Name="td_department_employee">
+    <EntityRelationshipType>OneToMany</EntityRelationshipType>
+    <IsCustomizable>1</IsCustomizable><IntroducedVersion>1.0.0.0</IntroducedVersion><IsHierarchical>0</IsHierarchical>
     <ReferencingEntityName>td_employee</ReferencingEntityName><ReferencedEntityName>td_department</ReferencedEntityName>
-    <ReferencingAttributeName>td_departmentid</ReferencingAttributeName><RelationshipBehavior>0</RelationshipBehavior>
+    <CascadeAssign>NoCascade</CascadeAssign><CascadeDelete>RemoveLink</CascadeDelete><CascadeArchive>RemoveLink</CascadeArchive>
+    <CascadeReparent>NoCascade</CascadeReparent><CascadeShare>NoCascade</CascadeShare><CascadeUnshare>NoCascade</CascadeUnshare>
+    <CascadeRollupView>NoCascade</CascadeRollupView><IsValidForAdvancedFind>1</IsValidForAdvancedFind>
+    <ReferencingAttributeName>td_departmentid</ReferencingAttributeName>
+    <RelationshipDescription><Descriptions><Description description="" languagecode="1033" /></Descriptions></RelationshipDescription>
+    <EntityRelationshipRoles>
+      <EntityRelationshipRole><NavPaneDisplayOption>UseCollectionName</NavPaneDisplayOption><NavPaneArea>Details</NavPaneArea><NavPaneOrder>10000</NavPaneOrder><NavigationPropertyName>td_departmentid</NavigationPropertyName><RelationshipRoleType>1</RelationshipRoleType></EntityRelationshipRole>
+      <EntityRelationshipRole><NavigationPropertyName>td_department_employee</NavigationPropertyName><RelationshipRoleType>0</RelationshipRoleType></EntityRelationshipRole>
+    </EntityRelationshipRoles>
   </EntityRelationship>
-  <EntityRelationship Name="td_department_policy" Type="OneToMany">
+  <EntityRelationship Name="td_employee_manager">
+    <EntityRelationshipType>OneToMany</EntityRelationshipType>
+    <IsCustomizable>1</IsCustomizable><IntroducedVersion>1.0.0.0</IntroducedVersion><IsHierarchical>0</IsHierarchical>
+    <ReferencingEntityName>td_employee</ReferencingEntityName><ReferencedEntityName>td_employee</ReferencedEntityName>
+    <CascadeAssign>NoCascade</CascadeAssign><CascadeDelete>RemoveLink</CascadeDelete><CascadeArchive>RemoveLink</CascadeArchive>
+    <CascadeReparent>NoCascade</CascadeReparent><CascadeShare>NoCascade</CascadeShare><CascadeUnshare>NoCascade</CascadeUnshare>
+    <CascadeRollupView>NoCascade</CascadeRollupView><IsValidForAdvancedFind>1</IsValidForAdvancedFind>
+    <ReferencingAttributeName>td_managerid</ReferencingAttributeName>
+    <RelationshipDescription><Descriptions><Description description="" languagecode="1033" /></Descriptions></RelationshipDescription>
+    <EntityRelationshipRoles>
+      <EntityRelationshipRole><NavPaneDisplayOption>UseCollectionName</NavPaneDisplayOption><NavPaneArea>Details</NavPaneArea><NavPaneOrder>10000</NavPaneOrder><NavigationPropertyName>td_managerid</NavigationPropertyName><RelationshipRoleType>1</RelationshipRoleType></EntityRelationshipRole>
+      <EntityRelationshipRole><NavigationPropertyName>td_employee_manager</NavigationPropertyName><RelationshipRoleType>0</RelationshipRoleType></EntityRelationshipRole>
+    </EntityRelationshipRoles>
+  </EntityRelationship>
+  <EntityRelationship Name="td_department_policy">
+    <EntityRelationshipType>OneToMany</EntityRelationshipType>
+    <IsCustomizable>1</IsCustomizable><IntroducedVersion>1.0.0.0</IntroducedVersion><IsHierarchical>0</IsHierarchical>
     <ReferencingEntityName>td_travelpolicy</ReferencingEntityName><ReferencedEntityName>td_department</ReferencedEntityName>
-    <ReferencingAttributeName>td_departmentid</ReferencingAttributeName><RelationshipBehavior>0</RelationshipBehavior>
+    <CascadeAssign>NoCascade</CascadeAssign><CascadeDelete>RemoveLink</CascadeDelete><CascadeArchive>RemoveLink</CascadeArchive>
+    <CascadeReparent>NoCascade</CascadeReparent><CascadeShare>NoCascade</CascadeShare><CascadeUnshare>NoCascade</CascadeUnshare>
+    <CascadeRollupView>NoCascade</CascadeRollupView><IsValidForAdvancedFind>1</IsValidForAdvancedFind>
+    <ReferencingAttributeName>td_departmentid</ReferencingAttributeName>
+    <RelationshipDescription><Descriptions><Description description="" languagecode="1033" /></Descriptions></RelationshipDescription>
+    <EntityRelationshipRoles>
+      <EntityRelationshipRole><NavPaneDisplayOption>UseCollectionName</NavPaneDisplayOption><NavPaneArea>Details</NavPaneArea><NavPaneOrder>10000</NavPaneOrder><NavigationPropertyName>td_departmentid</NavigationPropertyName><RelationshipRoleType>1</RelationshipRoleType></EntityRelationshipRole>
+      <EntityRelationshipRole><NavigationPropertyName>td_department_policy</NavigationPropertyName><RelationshipRoleType>0</RelationshipRoleType></EntityRelationshipRole>
+    </EntityRelationshipRoles>
   </EntityRelationship>
-  <EntityRelationship Name="td_employee_travelrequest" Type="OneToMany">
+  <EntityRelationship Name="td_employee_travelrequest">
+    <EntityRelationshipType>OneToMany</EntityRelationshipType>
+    <IsCustomizable>1</IsCustomizable><IntroducedVersion>1.0.0.0</IntroducedVersion><IsHierarchical>0</IsHierarchical>
     <ReferencingEntityName>td_travelrequest</ReferencingEntityName><ReferencedEntityName>td_employee</ReferencedEntityName>
-    <ReferencingAttributeName>td_employeeid</ReferencingAttributeName><RelationshipBehavior>0</RelationshipBehavior>
+    <CascadeAssign>NoCascade</CascadeAssign><CascadeDelete>RemoveLink</CascadeDelete><CascadeArchive>RemoveLink</CascadeArchive>
+    <CascadeReparent>NoCascade</CascadeReparent><CascadeShare>NoCascade</CascadeShare><CascadeUnshare>NoCascade</CascadeUnshare>
+    <CascadeRollupView>NoCascade</CascadeRollupView><IsValidForAdvancedFind>1</IsValidForAdvancedFind>
+    <ReferencingAttributeName>td_employeeid</ReferencingAttributeName>
+    <RelationshipDescription><Descriptions><Description description="" languagecode="1033" /></Descriptions></RelationshipDescription>
+    <EntityRelationshipRoles>
+      <EntityRelationshipRole><NavPaneDisplayOption>UseCollectionName</NavPaneDisplayOption><NavPaneArea>Details</NavPaneArea><NavPaneOrder>10000</NavPaneOrder><NavigationPropertyName>td_employeeid</NavigationPropertyName><RelationshipRoleType>1</RelationshipRoleType></EntityRelationshipRole>
+      <EntityRelationshipRole><NavigationPropertyName>td_employee_travelrequest</NavigationPropertyName><RelationshipRoleType>0</RelationshipRoleType></EntityRelationshipRole>
+    </EntityRelationshipRoles>
   </EntityRelationship>
-  <EntityRelationship Name="td_request_expenseitem" Type="OneToMany">
+  <EntityRelationship Name="td_travelpolicy_travelrequest">
+    <EntityRelationshipType>OneToMany</EntityRelationshipType>
+    <IsCustomizable>1</IsCustomizable><IntroducedVersion>1.0.0.0</IntroducedVersion><IsHierarchical>0</IsHierarchical>
+    <ReferencingEntityName>td_travelrequest</ReferencingEntityName><ReferencedEntityName>td_travelpolicy</ReferencedEntityName>
+    <CascadeAssign>NoCascade</CascadeAssign><CascadeDelete>RemoveLink</CascadeDelete><CascadeArchive>RemoveLink</CascadeArchive>
+    <CascadeReparent>NoCascade</CascadeReparent><CascadeShare>NoCascade</CascadeShare><CascadeUnshare>NoCascade</CascadeUnshare>
+    <CascadeRollupView>NoCascade</CascadeRollupView><IsValidForAdvancedFind>1</IsValidForAdvancedFind>
+    <ReferencingAttributeName>td_policyid</ReferencingAttributeName>
+    <RelationshipDescription><Descriptions><Description description="" languagecode="1033" /></Descriptions></RelationshipDescription>
+    <EntityRelationshipRoles>
+      <EntityRelationshipRole><NavPaneDisplayOption>UseCollectionName</NavPaneDisplayOption><NavPaneArea>Details</NavPaneArea><NavPaneOrder>10000</NavPaneOrder><NavigationPropertyName>td_policyid</NavigationPropertyName><RelationshipRoleType>1</RelationshipRoleType></EntityRelationshipRole>
+      <EntityRelationshipRole><NavigationPropertyName>td_travelpolicy_travelrequest</NavigationPropertyName><RelationshipRoleType>0</RelationshipRoleType></EntityRelationshipRole>
+    </EntityRelationshipRoles>
+  </EntityRelationship>
+  <EntityRelationship Name="td_department_travelrequest">
+    <EntityRelationshipType>OneToMany</EntityRelationshipType>
+    <IsCustomizable>1</IsCustomizable><IntroducedVersion>1.0.0.0</IntroducedVersion><IsHierarchical>0</IsHierarchical>
+    <ReferencingEntityName>td_travelrequest</ReferencingEntityName><ReferencedEntityName>td_department</ReferencedEntityName>
+    <CascadeAssign>NoCascade</CascadeAssign><CascadeDelete>RemoveLink</CascadeDelete><CascadeArchive>RemoveLink</CascadeArchive>
+    <CascadeReparent>NoCascade</CascadeReparent><CascadeShare>NoCascade</CascadeShare><CascadeUnshare>NoCascade</CascadeUnshare>
+    <CascadeRollupView>NoCascade</CascadeRollupView><IsValidForAdvancedFind>1</IsValidForAdvancedFind>
+    <ReferencingAttributeName>td_departmentid</ReferencingAttributeName>
+    <RelationshipDescription><Descriptions><Description description="" languagecode="1033" /></Descriptions></RelationshipDescription>
+    <EntityRelationshipRoles>
+      <EntityRelationshipRole><NavPaneDisplayOption>UseCollectionName</NavPaneDisplayOption><NavPaneArea>Details</NavPaneArea><NavPaneOrder>10000</NavPaneOrder><NavigationPropertyName>td_departmentid</NavigationPropertyName><RelationshipRoleType>1</RelationshipRoleType></EntityRelationshipRole>
+      <EntityRelationshipRole><NavigationPropertyName>td_department_travelrequest</NavigationPropertyName><RelationshipRoleType>0</RelationshipRoleType></EntityRelationshipRole>
+    </EntityRelationshipRoles>
+  </EntityRelationship>
+  <EntityRelationship Name="td_request_expenseitem">
+    <EntityRelationshipType>OneToMany</EntityRelationshipType>
+    <IsCustomizable>1</IsCustomizable><IntroducedVersion>1.0.0.0</IntroducedVersion><IsHierarchical>0</IsHierarchical>
     <ReferencingEntityName>td_expenseitem</ReferencingEntityName><ReferencedEntityName>td_travelrequest</ReferencedEntityName>
-    <ReferencingAttributeName>td_travelrequestid</ReferencingAttributeName><RelationshipBehavior>1</RelationshipBehavior>
+    <CascadeAssign>NoCascade</CascadeAssign><CascadeDelete>RemoveLink</CascadeDelete><CascadeArchive>RemoveLink</CascadeArchive>
+    <CascadeReparent>NoCascade</CascadeReparent><CascadeShare>NoCascade</CascadeShare><CascadeUnshare>NoCascade</CascadeUnshare>
+    <CascadeRollupView>NoCascade</CascadeRollupView><IsValidForAdvancedFind>1</IsValidForAdvancedFind>
+    <ReferencingAttributeName>td_travelrequestid</ReferencingAttributeName>
+    <RelationshipDescription><Descriptions><Description description="" languagecode="1033" /></Descriptions></RelationshipDescription>
+    <EntityRelationshipRoles>
+      <EntityRelationshipRole><NavPaneDisplayOption>UseCollectionName</NavPaneDisplayOption><NavPaneArea>Details</NavPaneArea><NavPaneOrder>10000</NavPaneOrder><NavigationPropertyName>td_travelrequestid</NavigationPropertyName><RelationshipRoleType>1</RelationshipRoleType></EntityRelationshipRole>
+      <EntityRelationshipRole><NavigationPropertyName>td_request_expenseitem</NavigationPropertyName><RelationshipRoleType>0</RelationshipRoleType></EntityRelationshipRole>
+    </EntityRelationshipRoles>
   </EntityRelationship>
-  <EntityRelationship Name="td_request_approval" Type="OneToMany">
+  <EntityRelationship Name="td_request_approval">
+    <EntityRelationshipType>OneToMany</EntityRelationshipType>
+    <IsCustomizable>1</IsCustomizable><IntroducedVersion>1.0.0.0</IntroducedVersion><IsHierarchical>0</IsHierarchical>
     <ReferencingEntityName>td_approvalrecord</ReferencingEntityName><ReferencedEntityName>td_travelrequest</ReferencedEntityName>
-    <ReferencingAttributeName>td_travelrequestid</ReferencingAttributeName><RelationshipBehavior>1</RelationshipBehavior>
+    <CascadeAssign>NoCascade</CascadeAssign><CascadeDelete>RemoveLink</CascadeDelete><CascadeArchive>RemoveLink</CascadeArchive>
+    <CascadeReparent>NoCascade</CascadeReparent><CascadeShare>NoCascade</CascadeShare><CascadeUnshare>NoCascade</CascadeUnshare>
+    <CascadeRollupView>NoCascade</CascadeRollupView><IsValidForAdvancedFind>1</IsValidForAdvancedFind>
+    <ReferencingAttributeName>td_travelrequestid</ReferencingAttributeName>
+    <RelationshipDescription><Descriptions><Description description="" languagecode="1033" /></Descriptions></RelationshipDescription>
+    <EntityRelationshipRoles>
+      <EntityRelationshipRole><NavPaneDisplayOption>UseCollectionName</NavPaneDisplayOption><NavPaneArea>Details</NavPaneArea><NavPaneOrder>10000</NavPaneOrder><NavigationPropertyName>td_travelrequestid</NavigationPropertyName><RelationshipRoleType>1</RelationshipRoleType></EntityRelationshipRole>
+      <EntityRelationshipRole><NavigationPropertyName>td_request_approval</NavigationPropertyName><RelationshipRoleType>0</RelationshipRoleType></EntityRelationshipRole>
+    </EntityRelationshipRoles>
   </EntityRelationship>
-  <EntityRelationship Name="td_request_audit" Type="OneToMany">
+  <EntityRelationship Name="td_request_audit">
+    <EntityRelationshipType>OneToMany</EntityRelationshipType>
+    <IsCustomizable>1</IsCustomizable><IntroducedVersion>1.0.0.0</IntroducedVersion><IsHierarchical>0</IsHierarchical>
     <ReferencingEntityName>td_auditlog</ReferencingEntityName><ReferencedEntityName>td_travelrequest</ReferencedEntityName>
-    <ReferencingAttributeName>td_travelrequestid</ReferencingAttributeName><RelationshipBehavior>1</RelationshipBehavior>
+    <CascadeAssign>NoCascade</CascadeAssign><CascadeDelete>RemoveLink</CascadeDelete><CascadeArchive>RemoveLink</CascadeArchive>
+    <CascadeReparent>NoCascade</CascadeReparent><CascadeShare>NoCascade</CascadeShare><CascadeUnshare>NoCascade</CascadeUnshare>
+    <CascadeRollupView>NoCascade</CascadeRollupView><IsValidForAdvancedFind>1</IsValidForAdvancedFind>
+    <ReferencingAttributeName>td_travelrequestid</ReferencingAttributeName>
+    <RelationshipDescription><Descriptions><Description description="" languagecode="1033" /></Descriptions></RelationshipDescription>
+    <EntityRelationshipRoles>
+      <EntityRelationshipRole><NavPaneDisplayOption>UseCollectionName</NavPaneDisplayOption><NavPaneArea>Details</NavPaneArea><NavPaneOrder>10000</NavPaneOrder><NavigationPropertyName>td_travelrequestid</NavigationPropertyName><RelationshipRoleType>1</RelationshipRoleType></EntityRelationshipRole>
+      <EntityRelationshipRole><NavigationPropertyName>td_request_audit</NavigationPropertyName><RelationshipRoleType>0</RelationshipRoleType></EntityRelationshipRole>
+    </EntityRelationshipRoles>
   </EntityRelationship>
 </EntityRelationships>

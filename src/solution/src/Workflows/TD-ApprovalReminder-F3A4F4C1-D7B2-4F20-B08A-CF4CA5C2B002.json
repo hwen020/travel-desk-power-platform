@@ -4,14 +4,18 @@
     "state": "Stopped",
     "connectionReferences": {
       "td_sharedcommondataserviceforapps": {
-        "connectionName": "td_sharedcommondataserviceforapps",
+        "connection": {
+          "connectionReferenceLogicalName": "td_sharedcommondataserviceforapps"
+        },
         "api": {
           "name": "shared_commondataserviceforapps"
         },
         "runtimeSource": "embedded"
       },
       "td_sharedoffice365": {
-        "connectionName": "td_sharedoffice365",
+        "connection": {
+          "connectionReferenceLogicalName": "td_sharedoffice365"
+        },
         "api": {
           "name": "shared_office365"
         },
@@ -26,6 +30,24 @@
             "frequency": "Hour",
             "interval": 12
           }
+        }
+      },
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "td_ApprovalReminderHours": {
+          "defaultValue": "24",
+          "type": "String"
+        },
+        "td_OutlookSenderMailbox": {
+          "defaultValue": "travel-desk-notifications@example.invalid",
+          "type": "String"
         }
       },
       "actions": {
@@ -83,5 +105,6 @@
         }
       }
     }
-  }
+  },
+  "schemaVersion": "1.0.0.0"
 }

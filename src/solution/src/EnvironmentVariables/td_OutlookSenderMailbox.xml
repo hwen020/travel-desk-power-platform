@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definition IntroducedVersion="1.0.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SchemaName>td_OutlookSenderMailbox</SchemaName><IsRequired>0</IsRequired><Type>100000000</Type><DefaultValue>travel-desk-notifications@example.invalid</DefaultValue>
+  <DisplayName><LocalizedNames><LocalizedName description="Outlook Sender Mailbox" languagecode="1033" /></LocalizedNames></DisplayName>
+  <Description><LocalizedNames><LocalizedName description="Outlook Sender Mailbox" languagecode="1033" /></LocalizedNames></Description>
+</Definition>

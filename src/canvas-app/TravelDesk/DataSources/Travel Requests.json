@@ -1,0 +1,30 @@
+[
+  {
+    "CdsFCBContext": "{\"FileType\":true,\"ImageExternalStorage\":true}",
+    "EntitySetName": "td_travelrequests",
+    "IsHidden": false,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "LogicalName": "td_travelrequest",
+    "MaxGetRowsCount": 500,
+    "Name": "Travel Requests",
+    "NativeCDSDataSourceInfoNameMapping": {
+      "td_travelrequestid": "Travel Request",
+      "td_name": "Request Number",
+      "td_destination": "Destination",
+      "td_businesspurpose": "Business Purpose",
+      "td_startdate": "Start Date",
+      "td_enddate": "End Date",
+      "td_estimatedamount": "Estimated Amount",
+      "td_status": "Request Status",
+      "td_submissionversion": "Submission Version",
+      "td_idempotencykey": "Idempotency Key",
+      "td_overbudget": "Over Budget",
+      "td_returnreason": "Return Reason",
+      "td_submittedon": "Submitted On",
+      "td_lastflowrunid": "Last Flow Run ID"
+    },
+    "PreferredName": "Travel Requests",
+    "Type": "NativeCDSDataSourceInfo"
+  }
+]

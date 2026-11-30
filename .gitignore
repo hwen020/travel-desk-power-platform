@@ -4,4 +4,17 @@ node_modules/
 bin/
 obj/
 artifacts/*.log
+artifacts/TravelDeskCore.zip
+artifacts/TravelDeskCanvas.zip
+artifacts/TravelDeskRoles.zip
+artifacts/TravelDeskEnv*.zip
+artifacts/TravelDeskFlows.zip
+artifacts/TravelDesk-live*.zip
+artifacts/core-source/
+artifacts/live-*/
+artifacts/unpacked-baseline/
+artifacts/checker/
+artifacts/promptwagon-debug.zip
+artifacts/xrm-env-debug.zip
+artifacts/*-experimental.msapp
 .env
