@@ -1,0 +1,18 @@
+table TravelDeskMetrics
+    measure 'Total Travel Expenses' =
+        CALCULATE(SUM('td_expenseitem'[td_amount]), 'td_expenseitem'[td_amount] > 0)
+    measure 'Budget vs Actual' =
+        [Total Travel Expenses] - SUM('td_travelrequest'[td_estimatedamount])
+    measure 'Average Approval Time' =
+        AVERAGEX('td_approvalrecord', 'td_approvalrecord'[td_durationminutes] / 60)
+    measure 'Pending Requests' =
+        CALCULATE(COUNTROWS('td_travelrequest'), 'td_travelrequest'[td_status] IN {795710001, 795710002})
+    measure 'Department Expense Breakdown' =
+        [Total Travel Expenses]
+    measure 'Policy Compliance Rate' =
+        DIVIDE(
+            CALCULATE(COUNTROWS('td_travelrequest'), NOT 'td_travelrequest'[td_overbudget]),
+            COUNTROWS('td_travelrequest')
+        )
+    measure 'Monthly Expense Trend' =
+        [Total Travel Expenses]

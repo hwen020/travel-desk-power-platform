@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name LocalizedName="Travel Policy" OriginalName="Travel Policy">td_travelpolicy</Name>
+  <EntityInfo>
+    <entity Name="td_travelpolicy">
+      <LocalizedNames><LocalizedName description="Travel Policy" languagecode="1033" /></LocalizedNames>
+      <LocalizedCollectionNames><LocalizedCollectionName description="Travel Policies" languagecode="1033" /></LocalizedCollectionNames>
+      <Descriptions><Description description="Fictional travel policy data for Travel Desk." languagecode="1033" /></Descriptions>
+      <attributes>
+            <attribute PhysicalName="td_travelpolicyid">
+      <Type>primarykey</Type><Name>td_travelpolicyid</Name><LogicalName>td_travelpolicyid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Travel Policy" languagecode="1033" /></displaynames>
+      
+    </attribute>
+    <attribute PhysicalName="td_name">
+      <Type>nvarchar</Type><Name>td_name</Name><LogicalName>td_name</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Policy Name" languagecode="1033" /></displaynames>
+      <MaxLength>120</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_singleapprovalthreshold">
+      <Type>money</Type><Name>td_singleapprovalthreshold</Name><LogicalName>td_singleapprovalthreshold</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Single Approval Threshold" languagecode="1033" /></displaynames>
+      <Precision>2</Precision><PrecisionSource>2</PrecisionSource>
+    </attribute>
+    <attribute PhysicalName="td_requestcap">
+      <Type>money</Type><Name>td_requestcap</Name><LogicalName>td_requestcap</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Request Cap" languagecode="1033" /></displaynames>
+      <Precision>2</Precision><PrecisionSource>2</PrecisionSource>
+    </attribute>
+    <attribute PhysicalName="td_dailyhotelcap">
+      <Type>money</Type><Name>td_dailyhotelcap</Name><LogicalName>td_dailyhotelcap</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Daily Hotel Cap" languagecode="1033" /></displaynames>
+      <Precision>2</Precision><PrecisionSource>2</PrecisionSource>
+    </attribute>
+    <attribute PhysicalName="td_effectivefrom">
+      <Type>datetime</Type><Name>td_effectivefrom</Name><LogicalName>td_effectivefrom</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Effective From" languagecode="1033" /></displaynames>
+      
+    </attribute>
+    <attribute PhysicalName="td_effectiveuntil">
+      <Type>datetime</Type><Name>td_effectiveuntil</Name><LogicalName>td_effectiveuntil</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Effective Until" languagecode="1033" /></displaynames>
+      
+    </attribute>
+    <attribute PhysicalName="td_departmentid">
+      <Type>lookup</Type><Name>td_departmentid</Name><LogicalName>td_departmentid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Department" languagecode="1033" /></displaynames>
+      <DisplayMask>ValidForAdvancedFind</DisplayMask>
+    </attribute>
+    <attribute PhysicalName="td_active">
+      <Type>bit</Type><Name>td_active</Name><LogicalName>td_active</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Active" languagecode="1033" /></displaynames>
+      
+    </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+  <OwnershipTypeMask>OrgOwned</OwnershipTypeMask>
+  <IsActivity>0</IsActivity><IsAuditEnabled>1</IsAuditEnabled><CanCreateAttributes>1</CanCreateAttributes>
+  <CanCreateForms>1</CanCreateForms><CanCreateCharts>1</CanCreateCharts><CanCreateViews>1</CanCreateViews>
+  <IsVisibleInMobile>1</IsVisibleInMobile><IsVisibleInMobileClient>1</IsVisibleInMobileClient>
+  <RibbonDiffXml /><SavedQueries /><Visualizations /><Forms />
+</Entity>

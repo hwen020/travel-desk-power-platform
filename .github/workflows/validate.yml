@@ -1,0 +1,16 @@
+name: Validate Power Platform sources
+on:
+  push:
+  pull_request:
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/powerplatform-actions/actions-install@v1
+      - uses: microsoft/powerplatform-actions/pack-solution@v1
+        with:
+          solution-folder: src/solution/src
+          solution-file: artifacts/TravelDeskPowerPlatform_1_0_0_0_unmanaged.zip
+          solution-type: Unmanaged
+      - run: node tests/acceptance.mjs

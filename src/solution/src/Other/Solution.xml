@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.1.0.643" SolutionPackageVersion="9.1" languagecode="1033" generatedBy="TravelDeskLab" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SolutionManifest>
+    <UniqueName>TravelDeskPowerPlatform</UniqueName>
+    <LocalizedNames><LocalizedName description="Travel Desk - Power Platform" languagecode="1033" /></LocalizedNames>
+    <Descriptions><Description description="Enterprise travel and expense approval solution using fictional data." languagecode="1033" /></Descriptions>
+    <Version>1.0.0.0</Version><Managed>2</Managed>
+    <Publisher>
+      <UniqueName>TravelDeskLab</UniqueName>
+      <LocalizedNames><LocalizedName description="Travel Desk Lab" languagecode="1033" /></LocalizedNames>
+      <Descriptions><Description description="Portfolio engineering publisher; fictional data only." languagecode="1033" /></Descriptions>
+      <EMailAddress xsi:nil="true" /><SupportingWebsiteUrl xsi:nil="true" />
+      <CustomizationPrefix>td</CustomizationPrefix><CustomizationOptionValuePrefix>79571</CustomizationOptionValuePrefix>
+      <Addresses />
+    </Publisher>
+    <RootComponents><RootComponent type="1" schemaName="td_employee" behavior="0" /><RootComponent type="1" schemaName="td_department" behavior="0" /><RootComponent type="1" schemaName="td_travelpolicy" behavior="0" /><RootComponent type="1" schemaName="td_travelrequest" behavior="0" /><RootComponent type="1" schemaName="td_expenseitem" behavior="0" /><RootComponent type="1" schemaName="td_approvalrecord" behavior="0" /><RootComponent type="1" schemaName="td_auditlog" behavior="0" /><RootComponent type="9" schemaName="td_status_options" behavior="0" /><RootComponent type="9" schemaName="td_category_options" behavior="0" /><RootComponent type="9" schemaName="td_stage_options" behavior="0" /><RootComponent type="9" schemaName="td_decision_options" behavior="0" /><RootComponent type="9" schemaName="td_severity_options" behavior="0" /><RootComponent type="20" id="{00000000-0000-0000-0000-000000000001}" behavior="0" /><RootComponent type="20" id="{00000000-0000-0000-0000-000000000002}" behavior="0" /><RootComponent type="20" id="{00000000-0000-0000-0000-000000000003}" behavior="0" /><RootComponent type="20" id="{00000000-0000-0000-0000-000000000004}" behavior="0" /><RootComponent type="29" id="{f3a4f4c1-d7b2-4f20-b08a-cf4ca5c2b001}" behavior="0" /><RootComponent type="29" id="{f3a4f4c1-d7b2-4f20-b08a-cf4ca5c2b002}" behavior="0" /></RootComponents>
+    <MissingDependencies />
+  </SolutionManifest>
+</ImportExportXml>

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name LocalizedName="Travel Request" OriginalName="Travel Request">td_travelrequest</Name>
+  <EntityInfo>
+    <entity Name="td_travelrequest">
+      <LocalizedNames><LocalizedName description="Travel Request" languagecode="1033" /></LocalizedNames>
+      <LocalizedCollectionNames><LocalizedCollectionName description="Travel Requests" languagecode="1033" /></LocalizedCollectionNames>
+      <Descriptions><Description description="Fictional travel request data for Travel Desk." languagecode="1033" /></Descriptions>
+      <attributes>
+            <attribute PhysicalName="td_travelrequestid">
+      <Type>primarykey</Type><Name>td_travelrequestid</Name><LogicalName>td_travelrequestid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Travel Request" languagecode="1033" /></displaynames>
+      
+    </attribute>
+    <attribute PhysicalName="td_name">
+      <Type>nvarchar</Type><Name>td_name</Name><LogicalName>td_name</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Request Number" languagecode="1033" /></displaynames>
+      <MaxLength>30</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_employeeid">
+      <Type>lookup</Type><Name>td_employeeid</Name><LogicalName>td_employeeid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Employee" languagecode="1033" /></displaynames>
+      <DisplayMask>ValidForAdvancedFind</DisplayMask>
+    </attribute>
+    <attribute PhysicalName="td_departmentid">
+      <Type>lookup</Type><Name>td_departmentid</Name><LogicalName>td_departmentid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Department" languagecode="1033" /></displaynames>
+      <DisplayMask>ValidForAdvancedFind</DisplayMask>
+    </attribute>
+    <attribute PhysicalName="td_destination">
+      <Type>nvarchar</Type><Name>td_destination</Name><LogicalName>td_destination</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Destination" languagecode="1033" /></displaynames>
+      <MaxLength>150</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_businesspurpose">
+      <Type>nvarchar</Type><Name>td_businesspurpose</Name><LogicalName>td_businesspurpose</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Business Purpose" languagecode="1033" /></displaynames>
+      <MaxLength>500</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_startdate">
+      <Type>datetime</Type><Name>td_startdate</Name><LogicalName>td_startdate</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Start Date" languagecode="1033" /></displaynames>
+      
+    </attribute>
+    <attribute PhysicalName="td_enddate">
+      <Type>datetime</Type><Name>td_enddate</Name><LogicalName>td_enddate</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="End Date" languagecode="1033" /></displaynames>
+      
+    </attribute>
+    <attribute PhysicalName="td_estimatedamount">
+      <Type>money</Type><Name>td_estimatedamount</Name><LogicalName>td_estimatedamount</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Estimated Amount" languagecode="1033" /></displaynames>
+      <Precision>2</Precision><PrecisionSource>2</PrecisionSource>
+    </attribute>
+    <attribute PhysicalName="td_policyid">
+      <Type>lookup</Type><Name>td_policyid</Name><LogicalName>td_policyid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Policy Snapshot Source" languagecode="1033" /></displaynames>
+      <DisplayMask>ValidForAdvancedFind</DisplayMask>
+    </attribute>
+    <attribute PhysicalName="td_status">
+      <Type>picklist</Type><Name>td_status</Name><LogicalName>td_status</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Request Status" languagecode="1033" /></displaynames>
+      <optionset Name="td_status_options"><OptionSetType>Picklist</OptionSetType><IsGlobal>1</IsGlobal></optionset>
+    </attribute>
+    <attribute PhysicalName="td_submissionversion">
+      <Type>int</Type><Name>td_submissionversion</Name><LogicalName>td_submissionversion</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Submission Version" languagecode="1033" /></displaynames>
+      
+    </attribute>
+    <attribute PhysicalName="td_idempotencykey">
+      <Type>nvarchar</Type><Name>td_idempotencykey</Name><LogicalName>td_idempotencykey</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Idempotency Key" languagecode="1033" /></displaynames>
+      <MaxLength>100</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_overbudget">
+      <Type>bit</Type><Name>td_overbudget</Name><LogicalName>td_overbudget</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Over Budget" languagecode="1033" /></displaynames>
+      
+    </attribute>
+    <attribute PhysicalName="td_returnreason">
+      <Type>nvarchar</Type><Name>td_returnreason</Name><LogicalName>td_returnreason</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Return Reason" languagecode="1033" /></displaynames>
+      <MaxLength>500</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_submittedon">
+      <Type>datetime</Type><Name>td_submittedon</Name><LogicalName>td_submittedon</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Submitted On" languagecode="1033" /></displaynames>
+      
+    </attribute>
+    <attribute PhysicalName="td_lastflowrunid">
+      <Type>nvarchar</Type><Name>td_lastflowrunid</Name><LogicalName>td_lastflowrunid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Last Flow Run ID" languagecode="1033" /></displaynames>
+      <MaxLength>100</MaxLength><Format>text</Format>
+    </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+  <OwnershipTypeMask>OrgOwned</OwnershipTypeMask>
+  <IsActivity>0</IsActivity><IsAuditEnabled>1</IsAuditEnabled><CanCreateAttributes>1</CanCreateAttributes>
+  <CanCreateForms>1</CanCreateForms><CanCreateCharts>1</CanCreateCharts><CanCreateViews>1</CanCreateViews>
+  <IsVisibleInMobile>1</IsVisibleInMobile><IsVisibleInMobileClient>1</IsVisibleInMobileClient>
+  <RibbonDiffXml /><SavedQueries /><Visualizations /><Forms />
+</Entity>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Entities />
+  <Roles />
+  <Workflows />
+  <FieldSecurityProfiles />
+  <Templates />
+  <EntityMaps />
+  <EntityRelationships />
+  <OrganizationSettings />
+  <optionsets />
+  <environmentvariabledefinitions><environmentvariabledefinition schemaname="td_SingleApprovalThreshold"><displayname>td_SingleApprovalThreshold</displayname><description>Default threshold; Finance approval required above this amount.</description><type>Decimal</type><defaultvalue>1000.00</defaultvalue></environmentvariabledefinition><environmentvariabledefinition schemaname="td_SharePointSiteUrl"><displayname>td_SharePointSiteUrl</displayname><description>Deployment-specific Travel Desk document library site URL.</description><type>String</type><defaultvalue>https://tenant.sharepoint.com/sites/travel-desk</defaultvalue></environmentvariabledefinition><environmentvariabledefinition schemaname="td_ApprovalReminderHours"><displayname>td_ApprovalReminderHours</displayname><description>Hours before an approval reminder is sent.</description><type>Number</type><defaultvalue>24</defaultvalue></environmentvariabledefinition><environmentvariabledefinition schemaname="td_OutlookSenderMailbox"><displayname>td_OutlookSenderMailbox</displayname><description>Fictional placeholder replaced during deployment.</description><type>String</type><defaultvalue>travel-desk-notifications@example.invalid</defaultvalue></environmentvariabledefinition></environmentvariabledefinitions>
+  <connectionreferences>
+    <connectionreference connectionreferencelogicalname="td_sharedcommondataserviceforapps" connectorid="/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps" />
+    <connectionreference connectionreferencelogicalname="td_sharedapprovals" connectorid="/providers/Microsoft.PowerApps/apis/shared_approvals" />
+    <connectionreference connectionreferencelogicalname="td_sharedoffice365users" connectorid="/providers/Microsoft.PowerApps/apis/shared_office365users" />
+    <connectionreference connectionreferencelogicalname="td_sharedoffice365" connectorid="/providers/Microsoft.PowerApps/apis/shared_office365" />
+    <connectionreference connectionreferencelogicalname="td_sharedsharepointonline" connectorid="/providers/Microsoft.PowerApps/apis/shared_sharepointonline" />
+  </connectionreferences>
+  <CustomControls />
+  <SolutionPluginAssemblies />
+  <EntityDataProviders />
+  <Languages><Language>1033</Language></Languages>
+</ImportExportXml>

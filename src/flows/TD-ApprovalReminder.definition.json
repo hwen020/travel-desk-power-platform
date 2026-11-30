@@ -1,0 +1,87 @@
+{
+  "properties": {
+    "displayName": "TD - Overdue Approval Reminder",
+    "state": "Stopped",
+    "connectionReferences": {
+      "td_sharedcommondataserviceforapps": {
+        "connectionName": "td_sharedcommondataserviceforapps",
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "runtimeSource": "embedded"
+      },
+      "td_sharedoffice365": {
+        "connectionName": "td_sharedoffice365",
+        "api": {
+          "name": "shared_office365"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Hour",
+            "interval": 12
+          }
+        }
+      },
+      "actions": {
+        "List_pending_requests": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "td_sharedcommondataserviceforapps",
+              "operationId": "ListRecords"
+            },
+            "parameters": {
+              "entityName": "td_travelrequests",
+              "$filter": "(td_status eq 795710001 or td_status eq 795710002) and td_submittedon lt @{addHours(utcNow(), mul(-1, int(parameters('td_ApprovalReminderHours'))))}"
+            }
+          }
+        },
+        "For_each_pending": {
+          "type": "Foreach",
+          "foreach": "@outputs('List_pending_requests')?['body/value']",
+          "actions": {
+            "Send_reminder": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "td_sharedoffice365",
+                  "operationId": "SendEmailV2"
+                },
+                "parameters": {
+                  "to": "@parameters('td_OutlookSenderMailbox')",
+                  "subject": "Overdue travel approval",
+                  "body": "@items('For_each_pending')?['td_name'] remains pending."
+                }
+              }
+            },
+            "Log_reminder": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "td_sharedcommondataserviceforapps",
+                  "operationId": "CreateRecord"
+                },
+                "parameters": {
+                  "entityName": "td_auditlogs",
+                  "item": {
+                    "td_name": "Approval reminder",
+                    "td_action": "REMINDER_SENT",
+                    "td_correlationid": "@items('For_each_pending')?['td_idempotencykey']",
+                    "td_flowrunid": "@workflow()['run']['name']",
+                    "td_occurredon": "@utcNow()"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "title": "Travel Desk Executive Dashboard",
+  "theme": "TravelDesk",
+  "pages": [
+    {
+      "name": "Executive",
+      "visuals": [
+        "Total Travel Expenses",
+        "Budget vs Actual",
+        "Average Approval Time",
+        "Pending Requests",
+        "Department Expense Breakdown",
+        "Policy Compliance Rate",
+        "Monthly Expense Trends"
+      ]
+    }
+  ]
+}

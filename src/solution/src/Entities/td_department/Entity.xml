@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name LocalizedName="Department" OriginalName="Department">td_department</Name>
+  <EntityInfo>
+    <entity Name="td_department">
+      <LocalizedNames><LocalizedName description="Department" languagecode="1033" /></LocalizedNames>
+      <LocalizedCollectionNames><LocalizedCollectionName description="Departments" languagecode="1033" /></LocalizedCollectionNames>
+      <Descriptions><Description description="Fictional department data for Travel Desk." languagecode="1033" /></Descriptions>
+      <attributes>
+            <attribute PhysicalName="td_departmentid">
+      <Type>primarykey</Type><Name>td_departmentid</Name><LogicalName>td_departmentid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Department" languagecode="1033" /></displaynames>
+      
+    </attribute>
+    <attribute PhysicalName="td_name">
+      <Type>nvarchar</Type><Name>td_name</Name><LogicalName>td_name</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Department Name" languagecode="1033" /></displaynames>
+      <MaxLength>100</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_code">
+      <Type>nvarchar</Type><Name>td_code</Name><LogicalName>td_code</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Department Code" languagecode="1033" /></displaynames>
+      <MaxLength>20</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_annualbudget">
+      <Type>money</Type><Name>td_annualbudget</Name><LogicalName>td_annualbudget</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Annual Travel Budget" languagecode="1033" /></displaynames>
+      <Precision>2</Precision><PrecisionSource>2</PrecisionSource>
+    </attribute>
+    <attribute PhysicalName="td_financeapproverobjectid">
+      <Type>nvarchar</Type><Name>td_financeapproverobjectid</Name><LogicalName>td_financeapproverobjectid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Finance Approver Object ID" languagecode="1033" /></displaynames>
+      <MaxLength>100</MaxLength><Format>text</Format>
+    </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+  <OwnershipTypeMask>OrgOwned</OwnershipTypeMask>
+  <IsActivity>0</IsActivity><IsAuditEnabled>1</IsAuditEnabled><CanCreateAttributes>1</CanCreateAttributes>
+  <CanCreateForms>1</CanCreateForms><CanCreateCharts>1</CanCreateCharts><CanCreateViews>1</CanCreateViews>
+  <IsVisibleInMobile>1</IsVisibleInMobile><IsVisibleInMobileClient>1</IsVisibleInMobileClient>
+  <RibbonDiffXml /><SavedQueries /><Visualizations /><Forms />
+</Entity>

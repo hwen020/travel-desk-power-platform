@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name LocalizedName="Employee" OriginalName="Employee">td_employee</Name>
+  <EntityInfo>
+    <entity Name="td_employee">
+      <LocalizedNames><LocalizedName description="Employee" languagecode="1033" /></LocalizedNames>
+      <LocalizedCollectionNames><LocalizedCollectionName description="Employees" languagecode="1033" /></LocalizedCollectionNames>
+      <Descriptions><Description description="Fictional employee data for Travel Desk." languagecode="1033" /></Descriptions>
+      <attributes>
+            <attribute PhysicalName="td_employeeid">
+      <Type>primarykey</Type><Name>td_employeeid</Name><LogicalName>td_employeeid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Employee" languagecode="1033" /></displaynames>
+      
+    </attribute>
+    <attribute PhysicalName="td_name">
+      <Type>nvarchar</Type><Name>td_name</Name><LogicalName>td_name</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Employee Name" languagecode="1033" /></displaynames>
+      <MaxLength>150</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_email">
+      <Type>nvarchar</Type><Name>td_email</Name><LogicalName>td_email</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Work Email" languagecode="1033" /></displaynames>
+      <MaxLength>255</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_entraidobjectid">
+      <Type>nvarchar</Type><Name>td_entraidobjectid</Name><LogicalName>td_entraidobjectid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Entra Object ID" languagecode="1033" /></displaynames>
+      <MaxLength>100</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_role">
+      <Type>nvarchar</Type><Name>td_role</Name><LogicalName>td_role</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Application Role" languagecode="1033" /></displaynames>
+      <MaxLength>30</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_departmentid">
+      <Type>lookup</Type><Name>td_departmentid</Name><LogicalName>td_departmentid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Department" languagecode="1033" /></displaynames>
+      <DisplayMask>ValidForAdvancedFind</DisplayMask>
+    </attribute>
+    <attribute PhysicalName="td_managerid">
+      <Type>lookup</Type><Name>td_managerid</Name><LogicalName>td_managerid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Manager" languagecode="1033" /></displaynames>
+      <DisplayMask>ValidForAdvancedFind</DisplayMask>
+    </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+  <OwnershipTypeMask>OrgOwned</OwnershipTypeMask>
+  <IsActivity>0</IsActivity><IsAuditEnabled>1</IsAuditEnabled><CanCreateAttributes>1</CanCreateAttributes>
+  <CanCreateForms>1</CanCreateForms><CanCreateCharts>1</CanCreateCharts><CanCreateViews>1</CanCreateViews>
+  <IsVisibleInMobile>1</IsVisibleInMobile><IsVisibleInMobileClient>1</IsVisibleInMobileClient>
+  <RibbonDiffXml /><SavedQueries /><Visualizations /><Forms />
+</Entity>

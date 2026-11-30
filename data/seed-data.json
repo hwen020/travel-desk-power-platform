@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "notice": "All names, addresses, identifiers, and amounts are fictional.",
+  "departments": [
+    { "td_departmentid": "00000000-0000-0000-1000-000000000001", "td_name": "Research Services", "td_code": "RES", "td_annualbudget": 120000 },
+    { "td_departmentid": "00000000-0000-0000-1000-000000000002", "td_name": "Public Programs", "td_code": "PUB", "td_annualbudget": 80000 }
+  ],
+  "employees": [
+    { "td_employeeid": "00000000-0000-0000-2000-000000000001", "td_name": "Alex Example", "td_email": "alex.example@example.invalid", "td_role": "Employee" },
+    { "td_employeeid": "00000000-0000-0000-2000-000000000002", "td_name": "Jordan Example", "td_email": "jordan.example@example.invalid", "td_role": "Manager" },
+    { "td_employeeid": "00000000-0000-0000-2000-000000000003", "td_name": "Sam Example", "td_email": "sam.example@example.invalid", "td_role": "Finance" }
+  ],
+  "travelPolicies": [
+    { "td_travelpolicyid": "00000000-0000-0000-3000-000000000001", "td_name": "Fictional Standard Policy", "td_singleapprovalthreshold": 1000, "td_requestcap": 5000, "td_dailyhotelcap": 250, "td_active": true }
+  ],
+  "travelRequests": [
+    { "td_travelrequestid": "00000000-0000-0000-4000-000000000001", "td_name": "TD-2027-0001", "td_destination": "Seattle", "td_businesspurpose": "Fictional training workshop", "td_estimatedamount": 750, "td_status": 795710003, "td_submissionversion": 1, "td_overbudget": false },
+    { "td_travelrequestid": "00000000-0000-0000-4000-000000000002", "td_name": "TD-2027-0002", "td_destination": "Denver", "td_businesspurpose": "Fictional governance summit", "td_estimatedamount": 2500, "td_status": 795710002, "td_submissionversion": 1, "td_overbudget": false },
+    { "td_travelrequestid": "00000000-0000-0000-4000-000000000003", "td_name": "TD-2027-0003", "td_destination": "Austin", "td_businesspurpose": "Fictional audit workshop", "td_estimatedamount": 900, "td_status": 795710005, "td_submissionversion": 1, "td_overbudget": false }
+  ]
+}

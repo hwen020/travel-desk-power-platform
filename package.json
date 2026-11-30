@@ -1,0 +1,11 @@
+{
+  "name": "travel-desk-power-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Version-controlled Power Platform travel and expense solution with fictional data.",
+  "scripts": {
+    "generate": "node scripts/generate-source.mjs",
+    "test": "node tests/acceptance.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

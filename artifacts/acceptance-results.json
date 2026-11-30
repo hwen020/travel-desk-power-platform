@@ -1,0 +1,101 @@
+{
+  "executedAt": "2026-11-30T18:01:52.616Z",
+  "note": "LOCAL/PACKAGE/SOURCE tests are real and were executed. Dataverse import, Canvas runtime, flow execution, email, SharePoint, Power BI refresh, and tenant RBAC remain BLOCKED without Microsoft authentication.",
+  "summary": {
+    "passed": 15,
+    "failed": 0,
+    "runtimePlatform": "BLOCKED"
+  },
+  "results": [
+    {
+      "id": 1,
+      "name": "Normal request submission",
+      "level": "LOCAL",
+      "status": "PASS"
+    },
+    {
+      "id": 2,
+      "name": "Invalid amount blocked",
+      "level": "LOCAL",
+      "status": "PASS"
+    },
+    {
+      "id": 3,
+      "name": "Over-budget blocked",
+      "level": "LOCAL",
+      "status": "PASS"
+    },
+    {
+      "id": 4,
+      "name": "Low-amount manager approval",
+      "level": "LOCAL",
+      "status": "PASS"
+    },
+    {
+      "id": 5,
+      "name": "High-amount multi-stage approval",
+      "level": "LOCAL",
+      "status": "PASS"
+    },
+    {
+      "id": 6,
+      "name": "Reject branch represented",
+      "level": "SOURCE",
+      "status": "PASS"
+    },
+    {
+      "id": 7,
+      "name": "Return-for-changes branch represented",
+      "level": "SOURCE",
+      "status": "PASS"
+    },
+    {
+      "id": 8,
+      "name": "Resubmission versioned",
+      "level": "SOURCE",
+      "status": "PASS"
+    },
+    {
+      "id": 9,
+      "name": "Server security roles packaged",
+      "level": "PACKAGE",
+      "status": "PASS"
+    },
+    {
+      "id": 10,
+      "name": "Duplicate trigger protection",
+      "level": "SOURCE",
+      "status": "PASS"
+    },
+    {
+      "id": 11,
+      "name": "Approval audit completeness",
+      "level": "SOURCE",
+      "status": "PASS"
+    },
+    {
+      "id": 12,
+      "name": "Notifications and failure handling",
+      "level": "SOURCE",
+      "status": "PASS"
+    },
+    {
+      "id": 13,
+      "name": "Responsive mobile layout declared",
+      "level": "SOURCE",
+      "status": "PASS"
+    },
+    {
+      "id": 14,
+      "name": "Power BI measures present",
+      "level": "SOURCE",
+      "status": "PASS"
+    },
+    {
+      "id": 15,
+      "name": "PAC solution artifact exists and is nonempty",
+      "level": "PACKAGE",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name LocalizedName="Approval Record" OriginalName="Approval Record">td_approvalrecord</Name>
+  <EntityInfo>
+    <entity Name="td_approvalrecord">
+      <LocalizedNames><LocalizedName description="Approval Record" languagecode="1033" /></LocalizedNames>
+      <LocalizedCollectionNames><LocalizedCollectionName description="Approval Records" languagecode="1033" /></LocalizedCollectionNames>
+      <Descriptions><Description description="Fictional approval record data for Travel Desk." languagecode="1033" /></Descriptions>
+      <attributes>
+            <attribute PhysicalName="td_approvalrecordid">
+      <Type>primarykey</Type><Name>td_approvalrecordid</Name><LogicalName>td_approvalrecordid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Approval Record" languagecode="1033" /></displaynames>
+      
+    </attribute>
+    <attribute PhysicalName="td_name">
+      <Type>nvarchar</Type><Name>td_name</Name><LogicalName>td_name</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Approval Number" languagecode="1033" /></displaynames>
+      <MaxLength>40</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_travelrequestid">
+      <Type>lookup</Type><Name>td_travelrequestid</Name><LogicalName>td_travelrequestid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Travel Request" languagecode="1033" /></displaynames>
+      <DisplayMask>ValidForAdvancedFind</DisplayMask>
+    </attribute>
+    <attribute PhysicalName="td_stage">
+      <Type>picklist</Type><Name>td_stage</Name><LogicalName>td_stage</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Approval Stage" languagecode="1033" /></displaynames>
+      <optionset Name="td_stage_options"><OptionSetType>Picklist</OptionSetType><IsGlobal>1</IsGlobal></optionset>
+    </attribute>
+    <attribute PhysicalName="td_decision">
+      <Type>picklist</Type><Name>td_decision</Name><LogicalName>td_decision</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Decision" languagecode="1033" /></displaynames>
+      <optionset Name="td_decision_options"><OptionSetType>Picklist</OptionSetType><IsGlobal>1</IsGlobal></optionset>
+    </attribute>
+    <attribute PhysicalName="td_approverobjectid">
+      <Type>nvarchar</Type><Name>td_approverobjectid</Name><LogicalName>td_approverobjectid</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Approver Object ID" languagecode="1033" /></displaynames>
+      <MaxLength>100</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_approvedat">
+      <Type>datetime</Type><Name>td_approvedat</Name><LogicalName>td_approvedat</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Approved At" languagecode="1033" /></displaynames>
+      
+    </attribute>
+    <attribute PhysicalName="td_comment">
+      <Type>nvarchar</Type><Name>td_comment</Name><LogicalName>td_comment</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Comment" languagecode="1033" /></displaynames>
+      <MaxLength>1000</MaxLength><Format>text</Format>
+    </attribute>
+    <attribute PhysicalName="td_durationminutes">
+      <Type>int</Type><Name>td_durationminutes</Name><LogicalName>td_durationminutes</LogicalName><IsCustomField>1</IsCustomField>
+      <RequiredLevel>none</RequiredLevel><DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+      <ImeMode>auto</ImeMode><ValidForUpdateApi>1</ValidForUpdateApi><ValidForReadApi>1</ValidForReadApi><ValidForCreateApi>1</ValidForCreateApi>
+      <displaynames><displayname description="Duration Minutes" languagecode="1033" /></displaynames>
+      
+    </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+  <OwnershipTypeMask>OrgOwned</OwnershipTypeMask>
+  <IsActivity>0</IsActivity><IsAuditEnabled>1</IsAuditEnabled><CanCreateAttributes>1</CanCreateAttributes>
+  <CanCreateForms>1</CanCreateForms><CanCreateCharts>1</CanCreateCharts><CanCreateViews>1</CanCreateViews>
+  <IsVisibleInMobile>1</IsVisibleInMobile><IsVisibleInMobileClient>1</IsVisibleInMobileClient>
+  <RibbonDiffXml /><SavedQueries /><Visualizations /><Forms />
+</Entity>

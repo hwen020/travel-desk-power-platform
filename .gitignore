@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+*.msapp
+bin/
+obj/
+artifacts/*.log
+.env

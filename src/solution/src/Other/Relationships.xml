@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EntityRelationships xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <EntityRelationship Name="td_department_employee" Type="OneToMany">
+    <ReferencingEntityName>td_employee</ReferencingEntityName><ReferencedEntityName>td_department</ReferencedEntityName>
+    <ReferencingAttributeName>td_departmentid</ReferencingAttributeName><RelationshipBehavior>0</RelationshipBehavior>
+  </EntityRelationship>
+  <EntityRelationship Name="td_department_policy" Type="OneToMany">
+    <ReferencingEntityName>td_travelpolicy</ReferencingEntityName><ReferencedEntityName>td_department</ReferencedEntityName>
+    <ReferencingAttributeName>td_departmentid</ReferencingAttributeName><RelationshipBehavior>0</RelationshipBehavior>
+  </EntityRelationship>
+  <EntityRelationship Name="td_employee_travelrequest" Type="OneToMany">
+    <ReferencingEntityName>td_travelrequest</ReferencingEntityName><ReferencedEntityName>td_employee</ReferencedEntityName>
+    <ReferencingAttributeName>td_employeeid</ReferencingAttributeName><RelationshipBehavior>0</RelationshipBehavior>
+  </EntityRelationship>
+  <EntityRelationship Name="td_request_expenseitem" Type="OneToMany">
+    <ReferencingEntityName>td_expenseitem</ReferencingEntityName><ReferencedEntityName>td_travelrequest</ReferencedEntityName>
+    <ReferencingAttributeName>td_travelrequestid</ReferencingAttributeName><RelationshipBehavior>1</RelationshipBehavior>
+  </EntityRelationship>
+  <EntityRelationship Name="td_request_approval" Type="OneToMany">
+    <ReferencingEntityName>td_approvalrecord</ReferencingEntityName><ReferencedEntityName>td_travelrequest</ReferencedEntityName>
+    <ReferencingAttributeName>td_travelrequestid</ReferencingAttributeName><RelationshipBehavior>1</RelationshipBehavior>
+  </EntityRelationship>
+  <EntityRelationship Name="td_request_audit" Type="OneToMany">
+    <ReferencingEntityName>td_auditlog</ReferencingEntityName><ReferencedEntityName>td_travelrequest</ReferencedEntityName>
+    <ReferencingAttributeName>td_travelrequestid</ReferencingAttributeName><RelationshipBehavior>1</RelationshipBehavior>
+  </EntityRelationship>
+</EntityRelationships>

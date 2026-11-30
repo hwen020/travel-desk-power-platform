@@ -1,0 +1,12 @@
+metric,value,unit,status,notes
+PAC_version,2.16.1,version,VERIFIED,Installed from signed Microsoft MSI
+Dataverse_tables,7,count,COMPLETED,Employees Departments Policies Requests Expenses Approvals AuditLogs
+Security_roles,4,count,COMPLETED,Employee Manager Finance Admin
+Cloud_flows,2,count,COMPLETED,Approval orchestrator and overdue reminder
+Required_acceptance_scenarios,15,count,COMPLETED,All covered by source/local/blocked matrix
+PAC_pack_result,1,success,VERIFIED,Unmanaged solution ZIP created
+Live_platform_scenarios,0,count,BLOCKED,No PAC authentication profile
+Synthetic_records,7,count,VERIFIED,Departments employees policy and requests in seed JSON
+Real_company_records,0,count,VERIFIED,Fictional test data only
+Purchased_licenses,0,count,VERIFIED,No paid service used
+Production_environments_used,0,count,VERIFIED,No production environment used

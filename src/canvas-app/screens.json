@@ -1,0 +1,28 @@
+{
+  "app": "Travel Desk",
+  "responsive": true,
+  "screens": [
+    "scrHome",
+    "scrEmployeeRequest",
+    "scrExpenseItems",
+    "scrHistory",
+    "scrManagerWorkbench",
+    "scrFinanceWorkbench",
+    "scrPolicyAdmin",
+    "scrRequestDetail"
+  ],
+  "dataSources": [
+    "td_employees",
+    "td_departments",
+    "td_travelrequests",
+    "td_expenseitems",
+    "td_travelpolicies",
+    "td_approvalrecords",
+    "td_auditlogs"
+  ],
+  "connectionReferences": [
+    "td_sharedcommondataserviceforapps",
+    "td_sharedsharepointonline",
+    "td_sharedoffice365"
+  ]
+}

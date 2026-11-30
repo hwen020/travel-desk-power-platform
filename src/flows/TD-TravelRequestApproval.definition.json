@@ -1,0 +1,304 @@
+{
+  "properties": {
+    "displayName": "TD - Travel Request Approval Orchestrator",
+    "state": "Stopped",
+    "connectionReferences": {
+      "td_sharedcommondataserviceforapps": {
+        "connectionName": "td_sharedcommondataserviceforapps",
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "runtimeSource": "embedded"
+      },
+      "td_sharedapprovals": {
+        "connectionName": "td_sharedapprovals",
+        "api": {
+          "name": "shared_approvals"
+        },
+        "runtimeSource": "embedded"
+      },
+      "td_sharedoffice365": {
+        "connectionName": "td_sharedoffice365",
+        "api": {
+          "name": "shared_office365"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "triggers": {
+        "When_request_submitted_or_resubmitted": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "td_sharedcommondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger"
+            },
+            "parameters": {
+              "subscriptionRequest/entityname": "td_travelrequest",
+              "subscriptionRequest/message": 4,
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "td_status,td_submissionversion",
+              "subscriptionRequest/filterexpression": "td_status eq 795710001"
+            }
+          }
+        }
+      },
+      "actions": {
+        "Scope_Try": {
+          "type": "Scope",
+          "actions": {
+            "Get_request": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "td_sharedcommondataserviceforapps",
+                  "operationId": "GetItem"
+                },
+                "parameters": {
+                  "entityName": "td_travelrequests",
+                  "recordId": "@triggerOutputs()?['body/td_travelrequestid']"
+                }
+              }
+            },
+            "Guard_idempotency": {
+              "type": "If",
+              "expression": {
+                "equals": [
+                  "@outputs('Get_request')?['body/td_lastflowrunid']",
+                  "@workflow()['run']['name']"
+                ]
+              },
+              "actions": {},
+              "else": {
+                "actions": {
+                  "Log_started": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "td_sharedcommondataserviceforapps",
+                        "operationId": "CreateRecord"
+                      },
+                      "parameters": {
+                        "entityName": "td_auditlogs",
+                        "item": {
+                          "td_name": "Approval orchestration started",
+                          "td_action": "FLOW_STARTED",
+                          "td_correlationid": "@outputs('Get_request')?['body/td_idempotencykey']",
+                          "td_flowrunid": "@workflow()['run']['name']",
+                          "td_occurredon": "@utcNow()"
+                        }
+                      }
+                    }
+                  },
+                  "Manager_approval": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "td_sharedapprovals",
+                        "operationId": "CreateAndWaitForAnApproval"
+                      },
+                      "parameters": {
+                        "approvalType": "CustomResponse",
+                        "title": "Travel request @{outputs('Get_request')?['body/td_name']}",
+                        "assignedTo": "@outputs('Get_request')?['body/_td_employeeid_value@Microsoft.Dynamics.CRM.lookuplogicalname']",
+                        "details": "Destination: @{outputs('Get_request')?['body/td_destination']} Amount: @{outputs('Get_request')?['body/td_estimatedamount']}"
+                      }
+                    },
+                    "runAfter": {
+                      "Log_started": [
+                        "Succeeded"
+                      ]
+                    }
+                  },
+                  "Manager_decision_gate": {
+                    "type": "If",
+                    "expression": {
+                      "equals": [
+                        "@outputs('Manager_approval')?['body/outcome']",
+                        "Approve"
+                      ]
+                    },
+                    "actions": {
+                      "Route_finance_if_required": {
+                        "type": "If",
+                        "expression": {
+                          "or": [
+                            {
+                              "greater": [
+                                "@outputs('Get_request')?['body/td_estimatedamount']",
+                                "@parameters('td_SingleApprovalThreshold')"
+                              ]
+                            },
+                            {
+                              "equals": [
+                                "@outputs('Get_request')?['body/td_overbudget']",
+                                true
+                              ]
+                            }
+                          ]
+                        },
+                        "actions": {
+                          "Finance_approval": {
+                            "type": "OpenApiConnection",
+                            "inputs": {
+                              "host": {
+                                "connectionName": "td_sharedapprovals",
+                                "operationId": "CreateAndWaitForAnApproval"
+                              },
+                              "parameters": {
+                                "approvalType": "CustomResponse",
+                                "title": "Finance review: @{outputs('Get_request')?['body/td_name']}",
+                                "assignedTo": "@parameters('td_OutlookSenderMailbox')"
+                              }
+                            }
+                          }
+                        },
+                        "else": {
+                          "actions": {}
+                        }
+                      },
+                      "Update_final_status": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connectionName": "td_sharedcommondataserviceforapps",
+                            "operationId": "UpdateRecord"
+                          },
+                          "parameters": {
+                            "entityName": "td_travelrequests",
+                            "recordId": "@outputs('Get_request')?['body/td_travelrequestid']",
+                            "item": {
+                              "td_status": 795710003,
+                              "td_lastflowrunid": "@workflow()['run']['name']"
+                            }
+                          }
+                        },
+                        "runAfter": {
+                          "Route_finance_if_required": [
+                            "Succeeded"
+                          ]
+                        }
+                      },
+                      "Notify_requestor": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connectionName": "td_sharedoffice365",
+                            "operationId": "SendEmailV2"
+                          },
+                          "parameters": {
+                            "to": "@parameters('td_OutlookSenderMailbox')",
+                            "subject": "Travel request @{outputs('Get_request')?['body/td_name']} approved",
+                            "body": "<p>The request was approved.</p>"
+                          }
+                        },
+                        "runAfter": {
+                          "Update_final_status": [
+                            "Succeeded"
+                          ]
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {
+                        "Update_rejected_or_returned_status": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "td_sharedcommondataserviceforapps",
+                              "operationId": "UpdateRecord"
+                            },
+                            "parameters": {
+                              "entityName": "td_travelrequests",
+                              "recordId": "@outputs('Get_request')?['body/td_travelrequestid']",
+                              "item": {
+                                "td_status": "@if(startsWith(first(outputs('Manager_approval')?['body/responses'])?['comments'], 'RETURN:'), 795710004, 795710005)",
+                                "td_returnreason": "@first(outputs('Manager_approval')?['body/responses'])?['comments']"
+                              }
+                            }
+                          }
+                        },
+                        "Notify_rejected_or_returned": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "td_sharedoffice365",
+                              "operationId": "SendEmailV2"
+                            },
+                            "parameters": {
+                              "to": "@parameters('td_OutlookSenderMailbox')",
+                              "subject": "Travel request requires action",
+                              "body": "<p>The travel request was Rejected or Returned. The approver comment identifies the next step.</p>"
+                            }
+                          },
+                          "runAfter": {
+                            "Update_rejected_or_returned_status": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "runAfter": {
+                      "Manager_approval": [
+                        "Succeeded"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Scope_Catch": {
+          "type": "Scope",
+          "actions": {
+            "Create_failure_audit": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "td_sharedcommondataserviceforapps",
+                  "operationId": "CreateRecord"
+                },
+                "parameters": {
+                  "entityName": "td_auditlogs",
+                  "item": {
+                    "td_name": "Approval orchestration failed",
+                    "td_action": "FLOW_FAILED",
+                    "td_flowrunid": "@workflow()['run']['name']",
+                    "td_newvalue": "@result('Scope_Try')",
+                    "td_occurredon": "@utcNow()",
+                    "td_severity": 795710402
+                  }
+                }
+              }
+            },
+            "Notify_support": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "td_sharedoffice365",
+                  "operationId": "SendEmailV2"
+                },
+                "parameters": {
+                  "to": "@parameters('td_OutlookSenderMailbox')",
+                  "subject": "Travel Desk workflow failure",
+                  "body": "<p>Run ID: @{workflow()['run']['name']}</p>"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Scope_Try": [
+              "Failed",
+              "TimedOut"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

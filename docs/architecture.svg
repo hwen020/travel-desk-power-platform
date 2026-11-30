@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560">
+  <style>.box{fill:#fff;stroke:#036;stroke-width:2}.service{fill:#0078d4;stroke:#003b73;stroke-width:2}.t{font:18px Segoe UI,Arial;fill:#112}.w{fill:#fff;font:700 18px Segoe UI,Arial}.a{stroke:#556;stroke-width:3;marker-end:url(#arrow)}</style>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#556"/></marker></defs>
+  <rect width="1200" height="560" fill="#f5f8fb"/>
+  <text x="40" y="45" class="t" font-size="28" font-weight="700">Travel Desk — Power Platform Architecture</text>
+  <rect class="service" x="55" y="110" width="220" height="95" rx="10"/><text class="w" x="90" y="150">Canvas App</text><text class="w" x="90" y="180">Responsive UI + Power Fx</text>
+  <rect class="service" x="390" y="95" width="260" height="130" rx="10"/><text class="w" x="435" y="135">Microsoft Dataverse</text><text class="w" x="435" y="165">7 normalized tables</text><text class="w" x="435" y="195">Roles • validation • audit</text>
+  <rect class="service" x="770" y="110" width="310" height="95" rx="10"/><text class="w" x="820" y="150">Power Automate</text><text class="w" x="820" y="180">Routing • approvals • reminders</text>
+  <rect class="box" x="55" y="360" width="260" height="105" rx="10"/><text class="t" x="95" y="400">Power BI Project</text><text class="t" x="95" y="430">7 executive measures</text>
+  <rect class="box" x="455" y="360" width="260" height="105" rx="10"/><text class="t" x="505" y="400">SharePoint</text><text class="t" x="505" y="430">Invoices and evidence</text>
+  <rect class="box" x="855" y="360" width="225" height="105" rx="10"/><text class="t" x="900" y="400">Outlook</text><text class="t" x="900" y="430">Decision + failure mail</text>
+  <line class="a" x1="275" y1="158" x2="390" y2="158"/><line class="a" x1="650" y1="158" x2="770" y2="158"/>
+  <line class="a" x1="520" y1="225" x2="185" y2="360"/><line class="a" x1="585" y1="225" x2="585" y2="360"/><line class="a" x1="925" y1="205" x2="965" y2="360"/>
+  <text class="t" x="390" y="525">All environment-specific values use Connection References and Environment Variables.</text>
+</svg>
