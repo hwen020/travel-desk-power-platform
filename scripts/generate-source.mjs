@@ -346,16 +346,59 @@ orchestratorActions.Manager_approval.runAfter = { Log_started: ["Succeeded"] };
 const financeRoute = orchestratorActions.Route_finance_if_required;
 const finalUpdate = orchestratorActions.Update_final_status;
 const successNotice = orchestratorActions.Notify_requestor;
+delete finalUpdate.runAfter;
 delete orchestratorActions.Route_finance_if_required;
 delete orchestratorActions.Update_final_status;
 delete orchestratorActions.Notify_requestor;
+financeRoute.actions.Finance_decision_gate = {
+  type: "If",
+  expression: { equals: ["@outputs('Finance_approval')?['body/outcome']", "Approve"] },
+  actions: {
+    Update_final_status: finalUpdate,
+    Notify_requestor: successNotice
+  },
+  else: {
+    actions: {
+      Update_finance_rejected_or_returned_status: {
+        type: "OpenApiConnection",
+        inputs: {
+          host: { connectionName: "td_sharedcommondataserviceforapps", operationId: "UpdateRecord" },
+          parameters: {
+            entityName: "td_travelrequests",
+            recordId: "@outputs('Get_request')?['body/td_travelrequestid']",
+            item: {
+              td_status: "@if(startsWith(first(outputs('Finance_approval')?['body/responses'])?['comments'], 'RETURN:'), 795710004, 795710005)",
+              td_returnreason: "@first(outputs('Finance_approval')?['body/responses'])?['comments']",
+              td_lastflowrunid: "@workflow()['run']['name']"
+            }
+          }
+        }
+      },
+      Notify_finance_rejected_or_returned: {
+        type: "OpenApiConnection",
+        inputs: {
+          host: { connectionName: "td_sharedoffice365", operationId: "SendEmailV2" },
+          parameters: {
+            to: "@parameters('td_OutlookSenderMailbox')",
+            subject: "Travel request requires action",
+            body: "<p>Finance Rejected or Returned the travel request. The approver comment identifies the next step.</p>"
+          }
+        },
+        runAfter: { Update_finance_rejected_or_returned_status: ["Succeeded"] }
+      }
+    }
+  },
+  runAfter: { Finance_approval: ["Succeeded"] }
+};
+financeRoute.else.actions = {
+  Update_final_status: finalUpdate,
+  Notify_requestor: successNotice
+};
 orchestratorActions.Manager_decision_gate = {
   type: "If",
   expression: { equals: ["@outputs('Manager_approval')?['body/outcome']", "Approve"] },
   actions: {
-    Route_finance_if_required: financeRoute,
-    Update_final_status: finalUpdate,
-    Notify_requestor: successNotice
+    Route_finance_if_required: financeRoute
   },
   else: {
     actions: {

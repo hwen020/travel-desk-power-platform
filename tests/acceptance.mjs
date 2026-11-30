@@ -32,6 +32,15 @@ test(3, "Over-budget blocked", "LOCAL", () => assert.throws(() => validateReques
 test(4, "Low-amount manager approval", "LOCAL", () => assert.deepEqual(route(750), ["manager"]));
 test(5, "High-amount multi-stage approval", "LOCAL", () => assert.deepEqual(route(2500), ["manager", "finance"]));
 test(6, "Reject branch represented", "SOURCE", () => assert.match(read("src/flows/TD-TravelRequestApproval.definition.json"), /Rejected|decision/i));
+test(16, "Finance outcome gates final approval", "SOURCE", () => {
+  const flow = JSON.parse(read("src/flows/TD-TravelRequestApproval.definition.json"));
+  const managerGate = flow.properties.definition.actions.Scope_Try.actions.Guard_idempotency.else.actions.Manager_decision_gate;
+  const financeGate = managerGate.actions.Route_finance_if_required.actions.Finance_decision_gate;
+  assert.deepEqual(financeGate.expression, { equals: ["@outputs('Finance_approval')?['body/outcome']", "Approve"] });
+  assert.ok(financeGate.actions.Update_final_status);
+  assert.ok(financeGate.else.actions.Update_finance_rejected_or_returned_status);
+  assert.equal(managerGate.actions.Update_final_status, undefined);
+});
 test(7, "Return-for-changes branch represented", "SOURCE", () => assert.match(read("src/canvas-app/PowerFx.fx"), /Return Reason|Submission Version|Idempotency Key/));
 test(8, "Resubmission versioned", "SOURCE", () => assert.match(read("src/canvas-app/PowerFx.fx"), /Submission Version.*\+ 1/s));
 test(9, "Server security roles packaged", "PACKAGE", () => {

@@ -154,51 +154,140 @@
                                 "assignedTo": "@parameters('td_OutlookSenderMailbox')"
                               }
                             }
-                          }
-                        },
-                        "else": {
-                          "actions": {}
-                        }
-                      },
-                      "Update_final_status": {
-                        "type": "OpenApiConnection",
-                        "inputs": {
-                          "host": {
-                            "connectionName": "td_sharedcommondataserviceforapps",
-                            "operationId": "UpdateRecord"
                           },
-                          "parameters": {
-                            "entityName": "td_travelrequests",
-                            "recordId": "@outputs('Get_request')?['body/td_travelrequestid']",
-                            "item": {
-                              "td_status": 795710003,
-                              "td_lastflowrunid": "@workflow()['run']['name']"
+                          "Finance_decision_gate": {
+                            "type": "If",
+                            "expression": {
+                              "equals": [
+                                "@outputs('Finance_approval')?['body/outcome']",
+                                "Approve"
+                              ]
+                            },
+                            "actions": {
+                              "Update_final_status": {
+                                "type": "OpenApiConnection",
+                                "inputs": {
+                                  "host": {
+                                    "connectionName": "td_sharedcommondataserviceforapps",
+                                    "operationId": "UpdateRecord"
+                                  },
+                                  "parameters": {
+                                    "entityName": "td_travelrequests",
+                                    "recordId": "@outputs('Get_request')?['body/td_travelrequestid']",
+                                    "item": {
+                                      "td_status": 795710003,
+                                      "td_lastflowrunid": "@workflow()['run']['name']"
+                                    }
+                                  }
+                                }
+                              },
+                              "Notify_requestor": {
+                                "type": "OpenApiConnection",
+                                "inputs": {
+                                  "host": {
+                                    "connectionName": "td_sharedoffice365",
+                                    "operationId": "SendEmailV2"
+                                  },
+                                  "parameters": {
+                                    "to": "@parameters('td_OutlookSenderMailbox')",
+                                    "subject": "Travel request @{outputs('Get_request')?['body/td_name']} approved",
+                                    "body": "<p>The request was approved.</p>"
+                                  }
+                                },
+                                "runAfter": {
+                                  "Update_final_status": [
+                                    "Succeeded"
+                                  ]
+                                }
+                              }
+                            },
+                            "else": {
+                              "actions": {
+                                "Update_finance_rejected_or_returned_status": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "connectionName": "td_sharedcommondataserviceforapps",
+                                      "operationId": "UpdateRecord"
+                                    },
+                                    "parameters": {
+                                      "entityName": "td_travelrequests",
+                                      "recordId": "@outputs('Get_request')?['body/td_travelrequestid']",
+                                      "item": {
+                                        "td_status": "@if(startsWith(first(outputs('Finance_approval')?['body/responses'])?['comments'], 'RETURN:'), 795710004, 795710005)",
+                                        "td_returnreason": "@first(outputs('Finance_approval')?['body/responses'])?['comments']",
+                                        "td_lastflowrunid": "@workflow()['run']['name']"
+                                      }
+                                    }
+                                  }
+                                },
+                                "Notify_finance_rejected_or_returned": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "connectionName": "td_sharedoffice365",
+                                      "operationId": "SendEmailV2"
+                                    },
+                                    "parameters": {
+                                      "to": "@parameters('td_OutlookSenderMailbox')",
+                                      "subject": "Travel request requires action",
+                                      "body": "<p>Finance Rejected or Returned the travel request. The approver comment identifies the next step.</p>"
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Update_finance_rejected_or_returned_status": [
+                                      "Succeeded"
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            "runAfter": {
+                              "Finance_approval": [
+                                "Succeeded"
+                              ]
                             }
                           }
                         },
-                        "runAfter": {
-                          "Route_finance_if_required": [
-                            "Succeeded"
-                          ]
-                        }
-                      },
-                      "Notify_requestor": {
-                        "type": "OpenApiConnection",
-                        "inputs": {
-                          "host": {
-                            "connectionName": "td_sharedoffice365",
-                            "operationId": "SendEmailV2"
-                          },
-                          "parameters": {
-                            "to": "@parameters('td_OutlookSenderMailbox')",
-                            "subject": "Travel request @{outputs('Get_request')?['body/td_name']} approved",
-                            "body": "<p>The request was approved.</p>"
+                        "else": {
+                          "actions": {
+                            "Update_final_status": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "connectionName": "td_sharedcommondataserviceforapps",
+                                  "operationId": "UpdateRecord"
+                                },
+                                "parameters": {
+                                  "entityName": "td_travelrequests",
+                                  "recordId": "@outputs('Get_request')?['body/td_travelrequestid']",
+                                  "item": {
+                                    "td_status": 795710003,
+                                    "td_lastflowrunid": "@workflow()['run']['name']"
+                                  }
+                                }
+                              }
+                            },
+                            "Notify_requestor": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "connectionName": "td_sharedoffice365",
+                                  "operationId": "SendEmailV2"
+                                },
+                                "parameters": {
+                                  "to": "@parameters('td_OutlookSenderMailbox')",
+                                  "subject": "Travel request @{outputs('Get_request')?['body/td_name']} approved",
+                                  "body": "<p>The request was approved.</p>"
+                                }
+                              },
+                              "runAfter": {
+                                "Update_final_status": [
+                                  "Succeeded"
+                                ]
+                              }
+                            }
                           }
-                        },
-                        "runAfter": {
-                          "Update_final_status": [
-                            "Succeeded"
-                          ]
                         }
                       }
                     },
