@@ -5,6 +5,11 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = path.join(root, "src", "canvas-app", "TravelDesk");
 const src = path.join(app, "Src");
+fs.rmSync(path.join(src, "EditorState"), { recursive: true, force: true });
+fs.rmSync(path.join(app, "Entropy"), { recursive: true, force: true });
+fs.rmSync(path.join(app, "Assets"), { recursive: true, force: true });
+fs.mkdirSync(path.join(app, "Connections"), { recursive: true });
+fs.writeFileSync(path.join(app, "Connections", "Connections.json"), "[]\n");
 
 const manifestPath = path.join(app, "CanvasManifest.json");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
