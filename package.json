@@ -5,7 +5,13 @@
   "description": "Version-controlled Power Platform travel and expense solution with fictional data.",
   "scripts": {
     "generate": "node scripts/generate-source.mjs",
-    "test": "node tests/acceptance.mjs"
+    "test": "node tests/acceptance.mjs",
+    "browser-hub": "node scripts/browser-hub.mjs"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
 }

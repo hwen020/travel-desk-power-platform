@@ -17,4 +17,6 @@ artifacts/checker/
 artifacts/promptwagon-debug.zip
 artifacts/xrm-env-debug.zip
 artifacts/*-experimental.msapp
+artifacts/browser-profile/
+.local/browser-profile/
 .env
