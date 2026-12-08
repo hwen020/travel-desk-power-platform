@@ -12,17 +12,18 @@ Travel Desk is a source-controlled Microsoft Power Platform solution for employe
 
 | Capability | Status | Evidence |
 | --- | --- | --- |
-| PAC solution source and package | `VERIFIED` | `pac solution pack` completed; ZIP under `artifacts/` |
-| Dataverse model, relationships, choices, security roles | `COMPLETED` locally / `BLOCKED` tenant import | Unpacked source and package log |
-| Cloud-flow definitions | `COMPLETED` source / `BLOCKED` execution | `src/flows`, solution workflow components |
-| Canvas Power Fx and responsive screen inventory | `COMPLETED` source / `BLOCKED` runtime | `src/canvas-app` |
-| SharePoint and Outlook connection references | `COMPLETED` source / `BLOCKED` binding | Solution customizations and flow definitions |
+| PAC solution source and package | `VERIFIED` | Source and live exports under release assets |
+| Dataverse model, relationships, choices, security roles | `VERIFIED` | Imported/published and re-exported from the Developer environment |
+| Cloud-flow definitions | `COMPLETED` import / `BLOCKED` execution | Two Draft flows; Approvals connected, Dataverse/Outlook reconnect, SharePoint not authorized |
+| Canvas Power Fx and responsive screen inventory | `COMPLETED` package/import / `BLOCKED_BY_LICENSE` runtime | Live Canvas component is Ready/Published/downloadable; Player blocks before app load |
+| SharePoint and Outlook connection references | `COMPLETED` source / `BLOCKED` binding | Solution customizations, flow definitions, and live connection status |
 | Power BI Project sources and DAX measures | `COMPLETED` source / `BLOCKED` Dataverse refresh | `src/power-bi` |
 | Local structural and policy/routing acceptance tests | `VERIFIED` | `artifacts/acceptance-results.json` |
-| Solution import, app run, flow run, RBAC server test, screenshots/video | `BLOCKED` | No authenticated Power Platform profile was available |
+| Solution import, data migration, backups, source package | `VERIFIED` | Live managed/unmanaged exports, Canvas download, 16-record data re-export |
+| App run, App Checker, flow run, cross-user RBAC | `BLOCKED_BY_LICENSE / AUTHORIZATION` | No Power Apps AppPass entitlement; no second test account |
 | GitHub release and production/public demo | `PARTIALLY_COMPLETED` | Requires repository push; public Microsoft access is intentionally not enabled for security/licensing reasons |
 
-No UI mock is represented as a real Power App, and no local simulation is reported as a live Power Platform test.
+No UI mock is represented as a real Power App, and no local simulation is reported as a live Power Platform test. The real Canvas app is platform-imported, but the account's Player license gate is a separate, accurately reported blocker.
 
 ## Architecture
 
@@ -78,4 +79,4 @@ Dataverse roles are platform-enforced and must not be replaced by hidden Canvas 
 
 ## Licensing and limitations
 
-This project does not purchase a license, create a paid service, or use a production environment. Power Apps Developer Plan, Dataverse, SharePoint, Outlook, Power Automate Approvals, and Power BI tenant availability depend on the user's Microsoft account and organizational policy. A Dataverse environment and interactive Microsoft authorization are required for live verification.
+This project does not purchase a license, create a paid service, convert to a Managed Environment, or use a production environment. The existing unmanaged Developer environment is affected by Microsoft's December 15, 2026 suspension policy; durable exports are included for migration.

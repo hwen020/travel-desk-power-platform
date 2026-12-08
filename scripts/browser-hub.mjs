@@ -5,7 +5,10 @@ import { chromium } from "playwright";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const profile = path.join(root, ".local", "browser-profile", "microsoft-dev");
-const target = process.argv[2] || "https://make.powerapps.com/environments/244e8fbe-9924-ed12-bc05-a4640cf2e508/solutions";
+const environmentId = process.env.TRAVEL_DESK_ENVIRONMENT_ID;
+const target = process.argv[2] || (environmentId
+  ? `https://make.powerapps.com/environments/${environmentId}/solutions`
+  : "https://make.powerapps.com/");
 fs.mkdirSync(profile, { recursive: true });
 
 const context = await chromium.launchPersistentContext(profile, {

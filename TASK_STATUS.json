@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-08T10:22:00-08:00",
+  "project": "travel-desk-power-platform",
+  "releaseTarget": "v1.1.0",
+  "environment": {
+    "name": "TravelDesk-Dev",
+    "type": "Developer",
+    "managed": false,
+    "suspensionDate": "2026-12-15",
+    "deletionStarts": "2027-01-15",
+    "sensitiveIdentifiersCommitted": false
+  },
+  "overall": "PARTIALLY_COMPLETED",
+  "verified": [
+    "Authenticated PAC profile and exact TravelDesk-Dev organization",
+    "Seven Dataverse tables and relationships imported",
+    "Four security roles imported and published",
+    "Travel Desk Canvas component imported, Ready/Published in platform metadata, and downloadable",
+    "Two cloud flows imported and published as Draft",
+    "Sixteen synthetic records imported into seven Dataverse tables",
+    "Live unmanaged and managed solution exports completed",
+    "Live unmanaged export unpack/pack round trip completed",
+    "Power Apps player/license evidence captured",
+    "Approvals connector connection exists and is Connected"
+  ],
+  "completedSource": [
+    "Eight responsive Canvas screen source files",
+    "Power Fx formulas and eight requested screen inventory items",
+    "Flow routing, finance decision gate, return/reject, idempotency, reminders, audit, notifications, and catch scope",
+    "Configuration migration schema and sixteen-record synthetic import package",
+    "Persistent dedicated Microsoft browser profile"
+  ],
+  "blocked": [
+    {
+      "status": "BLOCKED_BY_LICENSE",
+      "item": "Canvas runtime and App Checker",
+      "evidence": "Real player says You need a Power Apps license to use this app. PAC entitlement reports AppPass allocated 0. No paid license or trial activation is permitted."
+    },
+    {
+      "status": "BLOCKED_BY_LICENSE_AND_POLICY",
+      "item": "Managed Environment conversion",
+      "evidence": "Managed Environments use rights are not included in the Power Apps Developer Plan. Account AppPass entitlement is 0."
+    },
+    {
+      "status": "EXTERNAL_POLICY",
+      "item": "TravelDesk-Dev availability",
+      "evidence": "Existing unmanaged developer environment is scheduled to suspend December 15, 2026 and deletion begins January 15, 2027."
+    },
+    {
+      "status": "BLOCKED_BY_AUTHORIZATION",
+      "item": "Dataverse and Outlook connector reconnect, SharePoint connector creation, flow activation",
+      "evidence": "OAuth requires UCR/Microsoft sign-in popup; current page showed connection test failure. Approvals is Connected."
+    },
+    {
+      "status": "BLOCKED_BY_LICENSE",
+      "item": "390px Power Apps mobile validation and business E2E in Player",
+      "evidence": "Player blocks before app content loads."
+    },
+    {
+      "status": "PARTIAL",
+      "item": "Record-level RBAC",
+      "evidence": "Tables are organization-owned and only valid Global role depths import. Global access is not represented as record-level RBAC; no additional test user is available."
+    }
+  ],
+  "localChecks": {
+    "requiredScenarios": 16,
+    "passed": 16,
+    "failed": 0,
+    "scope": "LOCAL_SOURCE_PACKAGE_ONLY"
+  },
+  "platformChecks": {
+    "syntheticEntities": 7,
+    "syntheticRecordsImported": 16,
+    "syntheticRecordsReexported": 16,
+    "canvasRuntime": 0,
+    "flowRuns": 0,
+    "crossUserRbac": 0
+  },
+  "backups": {
+    "folder": "artifacts/v1.1-backup-20261208",
+    "unmanaged": true,
+    "managed": true,
+    "canvas": true,
+    "syntheticData": true,
+    "roundTripUnmanaged": true
+  },
+  "nextActions": [
+    "Keep backups offline and create v1.1 release assets from them",
+    "Do not retry the failed 30-day trial",
+    "Do not enable Managed Environment or purchase any license",
+    "If an authorized connector popup is later completed, bind and turn on flows; otherwise retain blocked status",
+    "Export/migrate solution to an organization-provided licensed or sandbox environment before 2026-12-15 if the user obtains one"
+  ]
+}

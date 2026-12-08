@@ -1,6 +1,6 @@
 # v1.1 deployment checkpoint
 
-Updated: 2026-11-30 21:15 Pacific.
+Updated: 2026-12-08 18:25 Pacific.
 
 ## Safe repository resume point
 
@@ -36,12 +36,35 @@ The commit containing this file is a checkpoint, not a final v1.1 release.
 
 ### BLOCKED
 
-- Connection creation/binding: no Dataverse, Approvals, Outlook, or SharePoint connection is currently listed by PAC.
-- No synthetic records have yet been created through Dataverse.
+- Connection state: Standard Approvals is Connected; Dataverse and Outlook report Reconnect; SharePoint is not created.
 - Flow activation, email delivery, approval runs, SharePoint evidence, and failure-run evidence.
 - Cross-account RBAC; no additional test account is available.
 - Power BI Desktop validation and Dataverse reconciliation.
 - Canvas 390px mobile execution and deidentified screenshots.
+
+### License and environment diagnosis — 2026-12-08
+
+- Real Player evidence: `You need a Power Apps license to use this app`.
+- Trial page no longer provides a working trial entitlement for this account; repeated activation is not attempted.
+- PAC licensing reports AppPass allocated/available `0.0`.
+- Environment is Developer and Managed=`No`.
+- Microsoft policy: unmanaged Developer environments suspend on 2026-12-15 and deletion begins 2027-01-15. Migration or conversion requires appropriate premium/Managed Environment rights.
+- Conversion and paid licensing are not attempted.
+
+### Verified cloud backup
+
+- Live unmanaged and managed solution ZIP exported.
+- Live Canvas `.msapp` downloaded.
+- 16 fictional records imported and exported across all seven custom tables.
+- Live unmanaged export unpack/repack completed.
+- Backup ZIP/MSAPP privacy scan found zero tenant/account/token patterns.
+
+### Updated immediate resume path
+
+1. Do not reopen/retry the Power Apps trial.
+2. Preserve `artifacts/v1.1-backup-20261208`.
+3. If an organization-provided licensed sandbox is later available, import the unmanaged solution and synthetic-data ZIP there.
+4. Otherwise publish v1.1 as `PARTIALLY_COMPLETED / BLOCKED_BY_LICENSE`, retaining all source and cloud exports.
 
 ### Actual cloud-side failures and fixes
 

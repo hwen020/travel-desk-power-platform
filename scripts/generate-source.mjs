@@ -303,7 +303,7 @@ fs.writeFileSync(path.join(solution, "Other", "Solution.xml"), `<?xml version="1
     <UniqueName>TravelDeskPowerPlatform</UniqueName>
     <LocalizedNames><LocalizedName description="Travel Desk - Power Platform" languagecode="1033" /></LocalizedNames>
     <Descriptions><Description description="Enterprise travel and expense approval solution using fictional data." languagecode="1033" /></Descriptions>
-    <Version>1.0.0.0</Version><Managed>2</Managed>
+    <Version>1.1.0.0</Version><Managed>2</Managed>
     <Publisher>
       <UniqueName>TravelDeskLab</UniqueName>
       <LocalizedNames><LocalizedName description="Travel Desk Lab" languagecode="1033" /></LocalizedNames>

@@ -17,6 +17,10 @@ artifacts/checker/
 artifacts/promptwagon-debug.zip
 artifacts/xrm-env-debug.zip
 artifacts/*-experimental.msapp
+artifacts/*-private.png
+artifacts/v1.1-backup-*/
+artifacts/TravelDeskPowerPlatform_ci_check.zip
+artifacts/TravelDesk-modern*
 artifacts/browser-profile/
 .local/browser-profile/
 .env

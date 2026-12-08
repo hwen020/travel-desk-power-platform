@@ -5,9 +5,9 @@
       "DataflowAnalysisEnabled": false,
       "DataflowAnalysisFlagStateToggledByUser": false
     },
-    "DocVersion": "1.334",
-    "MinVersionToLoad": "1.331",
-    "MSAppStructureVersion": "2.0"
+    "DocVersion": "1.349",
+    "MinVersionToLoad": "1.348",
+    "MSAppStructureVersion": "2.4.0"
   },
   "Properties": {
     "AppCreationSource": "AppFromScratch",
@@ -115,7 +115,7 @@
     "InstrumentationKey": "",
     "ManualOfflineProfileId": "",
     "Name": "Travel Desk",
-    "OriginatingVersion": "1.334",
+    "OriginatingVersion": "1.349",
     "ParserErrorCount": 0,
     "ShowStatusBar": false
   },

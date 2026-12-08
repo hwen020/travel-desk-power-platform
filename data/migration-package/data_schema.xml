@@ -1,0 +1,100 @@
+<entities>
+  <entity name="td_department" displayname="Department" primaryidfield="td_departmentid" primarynamefield="td_name" disableplugins="false">
+    <fields>
+      <field displayname="Department" name="td_departmentid" type="guid" primaryKey="true" customfield="true" />
+      <field displayname="Department Name" name="td_name" type="string" customfield="true" />
+      <field displayname="Department Code" name="td_code" type="string" customfield="true" />
+      <field displayname="Annual Travel Budget" name="td_annualbudget" type="money" customfield="true" />
+    </fields>
+    <relationships />
+  </entity>
+  <entity name="td_employee" displayname="Employee" primaryidfield="td_employeeid" primarynamefield="td_name" disableplugins="false">
+    <fields>
+      <field displayname="Employee" name="td_employeeid" type="guid" primaryKey="true" customfield="true" />
+      <field displayname="Employee Name" name="td_name" type="string" customfield="true" />
+      <field displayname="Work Email" name="td_email" type="string" customfield="true" />
+      <field displayname="Entra Object ID" name="td_entraidobjectid" type="string" customfield="true" />
+      <field displayname="Application Role" name="td_role" type="string" customfield="true" />
+      <field displayname="Department" name="td_departmentid" type="entityreference" lookupType="td_department" customfield="true" />
+      <field displayname="Manager" name="td_managerid" type="entityreference" lookupType="td_employee" customfield="true" />
+    </fields>
+    <relationships />
+  </entity>
+  <entity name="td_travelpolicy" displayname="Travel Policy" primaryidfield="td_travelpolicyid" primarynamefield="td_name" disableplugins="false">
+    <fields>
+      <field displayname="Travel Policy" name="td_travelpolicyid" type="guid" primaryKey="true" customfield="true" />
+      <field displayname="Policy Name" name="td_name" type="string" customfield="true" />
+      <field displayname="Single Approval Threshold" name="td_singleapprovalthreshold" type="money" customfield="true" />
+      <field displayname="Request Cap" name="td_requestcap" type="money" customfield="true" />
+      <field displayname="Daily Hotel Cap" name="td_dailyhotelcap" type="money" customfield="true" />
+      <field displayname="Effective From" name="td_effectivefrom" type="datetime" customfield="true" />
+      <field displayname="Effective Until" name="td_effectiveuntil" type="datetime" customfield="true" />
+      <field displayname="Department" name="td_departmentid" type="entityreference" lookupType="td_department" customfield="true" />
+      <field displayname="Active" name="td_active" type="bool" customfield="true" />
+    </fields>
+    <relationships />
+  </entity>
+  <entity name="td_travelrequest" displayname="Travel Request" primaryidfield="td_travelrequestid" primarynamefield="td_name" disableplugins="false">
+    <fields>
+      <field displayname="Travel Request" name="td_travelrequestid" type="guid" primaryKey="true" customfield="true" />
+      <field displayname="Request Number" name="td_name" type="string" customfield="true" />
+      <field displayname="Employee" name="td_employeeid" type="entityreference" lookupType="td_employee" customfield="true" />
+      <field displayname="Department" name="td_departmentid" type="entityreference" lookupType="td_department" customfield="true" />
+      <field displayname="Destination" name="td_destination" type="string" customfield="true" />
+      <field displayname="Business Purpose" name="td_businesspurpose" type="string" customfield="true" />
+      <field displayname="Start Date" name="td_startdate" type="datetime" customfield="true" />
+      <field displayname="End Date" name="td_enddate" type="datetime" customfield="true" />
+      <field displayname="Estimated Amount" name="td_estimatedamount" type="money" customfield="true" />
+      <field displayname="Policy" name="td_policyid" type="entityreference" lookupType="td_travelpolicy" customfield="true" />
+      <field displayname="Request Status" name="td_status" type="optionsetvalue" customfield="true" />
+      <field displayname="Submission Version" name="td_submissionversion" type="number" customfield="true" />
+      <field displayname="Idempotency Key" name="td_idempotencykey" type="string" customfield="true" />
+      <field displayname="Over Budget" name="td_overbudget" type="bool" customfield="true" />
+      <field displayname="Return Reason" name="td_returnreason" type="string" customfield="true" />
+      <field displayname="Submitted On" name="td_submittedon" type="datetime" customfield="true" />
+    </fields>
+    <relationships />
+  </entity>
+  <entity name="td_expenseitem" displayname="Expense Item" primaryidfield="td_expenseitemid" primarynamefield="td_name" disableplugins="false">
+    <fields>
+      <field displayname="Expense Item" name="td_expenseitemid" type="guid" primaryKey="true" customfield="true" />
+      <field displayname="Expense Description" name="td_name" type="string" customfield="true" />
+      <field displayname="Travel Request" name="td_travelrequestid" type="entityreference" lookupType="td_travelrequest" customfield="true" />
+      <field displayname="Expense Category" name="td_category" type="optionsetvalue" customfield="true" />
+      <field displayname="Amount" name="td_amount" type="money" customfield="true" />
+      <field displayname="Expense Date" name="td_expensedate" type="datetime" customfield="true" />
+      <field displayname="Receipt Reference" name="td_receiptreference" type="string" customfield="true" />
+    </fields>
+    <relationships />
+  </entity>
+  <entity name="td_approvalrecord" displayname="Approval Record" primaryidfield="td_approvalrecordid" primarynamefield="td_name" disableplugins="false">
+    <fields>
+      <field displayname="Approval Record" name="td_approvalrecordid" type="guid" primaryKey="true" customfield="true" />
+      <field displayname="Approval Number" name="td_name" type="string" customfield="true" />
+      <field displayname="Travel Request" name="td_travelrequestid" type="entityreference" lookupType="td_travelrequest" customfield="true" />
+      <field displayname="Approval Stage" name="td_stage" type="optionsetvalue" customfield="true" />
+      <field displayname="Decision" name="td_decision" type="optionsetvalue" customfield="true" />
+      <field displayname="Approver Object ID" name="td_approverobjectid" type="string" customfield="true" />
+      <field displayname="Approved At" name="td_approvedat" type="datetime" customfield="true" />
+      <field displayname="Comment" name="td_comment" type="string" customfield="true" />
+      <field displayname="Duration Minutes" name="td_durationminutes" type="number" customfield="true" />
+    </fields>
+    <relationships />
+  </entity>
+  <entity name="td_auditlog" displayname="Audit Log" primaryidfield="td_auditlogid" primarynamefield="td_name" disableplugins="false">
+    <fields>
+      <field displayname="Audit Log" name="td_auditlogid" type="guid" primaryKey="true" customfield="true" />
+      <field displayname="Event Name" name="td_name" type="string" customfield="true" />
+      <field displayname="Travel Request" name="td_travelrequestid" type="entityreference" lookupType="td_travelrequest" customfield="true" />
+      <field displayname="Actor Object ID" name="td_actorobjectid" type="string" customfield="true" />
+      <field displayname="Action" name="td_action" type="string" customfield="true" />
+      <field displayname="Old Value" name="td_oldvalue" type="string" customfield="true" />
+      <field displayname="New Value" name="td_newvalue" type="string" customfield="true" />
+      <field displayname="Correlation ID" name="td_correlationid" type="string" customfield="true" />
+      <field displayname="Flow Run ID" name="td_flowrunid" type="string" customfield="true" />
+      <field displayname="Occurred On" name="td_occurredon" type="datetime" customfield="true" />
+      <field displayname="Severity" name="td_severity" type="optionsetvalue" customfield="true" />
+    </fields>
+    <relationships />
+  </entity>
+</entities>

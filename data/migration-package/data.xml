@@ -1,0 +1,202 @@
+<entities xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" timestamp="2026-12-08T18:29:12.003Z">
+  <entity name="td_department" displayname="Department">
+    <records>
+      <record id="00000000-0000-0000-1000-000000000001">
+        <field name="td_departmentid" value="00000000-0000-0000-1000-000000000001" lookupentity="td_department" lookupentityname="00000000-0000-0000-1000-000000000001" />
+        <field name="td_name" value="Research Services" />
+        <field name="td_code" value="RES" />
+        <field name="td_annualbudget" value="120000.00" />
+      </record>
+      <record id="00000000-0000-0000-1000-000000000002">
+        <field name="td_departmentid" value="00000000-0000-0000-1000-000000000002" lookupentity="td_department" lookupentityname="00000000-0000-0000-1000-000000000002" />
+        <field name="td_name" value="Public Programs" />
+        <field name="td_code" value="PUB" />
+        <field name="td_annualbudget" value="80000.00" />
+      </record>
+    </records>
+  </entity>
+  <entity name="td_employee" displayname="Employee">
+    <records>
+      <record id="00000000-0000-0000-2000-000000000001">
+        <field name="td_employeeid" value="00000000-0000-0000-2000-000000000001" lookupentity="td_employee" lookupentityname="00000000-0000-0000-2000-000000000001" />
+        <field name="td_name" value="Alex Example" />
+        <field name="td_email" value="alex.example@example.invalid" />
+        <field name="td_entraidobjectid" value="synthetic-employee-1" />
+        <field name="td_role" value="Employee" />
+        <field name="td_departmentid" value="00000000-0000-0000-1000-000000000001" lookupentity="td_department" lookupentityname="00000000-0000-0000-1000-000000000001" />
+        <field name="td_managerid" value="00000000-0000-0000-2000-000000000002" lookupentity="td_employee" lookupentityname="00000000-0000-0000-2000-000000000002" />
+      </record>
+      <record id="00000000-0000-0000-2000-000000000002">
+        <field name="td_employeeid" value="00000000-0000-0000-2000-000000000002" lookupentity="td_employee" lookupentityname="00000000-0000-0000-2000-000000000002" />
+        <field name="td_name" value="Jordan Example" />
+        <field name="td_email" value="jordan.example@example.invalid" />
+        <field name="td_entraidobjectid" value="synthetic-manager-1" />
+        <field name="td_role" value="Manager" />
+        <field name="td_departmentid" value="00000000-0000-0000-1000-000000000001" lookupentity="td_department" lookupentityname="00000000-0000-0000-1000-000000000001" />
+      </record>
+      <record id="00000000-0000-0000-2000-000000000003">
+        <field name="td_employeeid" value="00000000-0000-0000-2000-000000000003" lookupentity="td_employee" lookupentityname="00000000-0000-0000-2000-000000000003" />
+        <field name="td_name" value="Sam Example" />
+        <field name="td_email" value="sam.example@example.invalid" />
+        <field name="td_entraidobjectid" value="synthetic-finance-1" />
+        <field name="td_role" value="Finance" />
+        <field name="td_departmentid" value="00000000-0000-0000-1000-000000000002" lookupentity="td_department" lookupentityname="00000000-0000-0000-1000-000000000002" />
+      </record>
+    </records>
+  </entity>
+  <entity name="td_travelpolicy" displayname="Travel Policy">
+    <records>
+      <record id="00000000-0000-0000-3000-000000000001">
+        <field name="td_travelpolicyid" value="00000000-0000-0000-3000-000000000001" />
+        <field name="td_name" value="Fictional Standard Policy" />
+        <field name="td_singleapprovalthreshold" value="1000.00" />
+        <field name="td_requestcap" value="5000.00" />
+        <field name="td_dailyhotelcap" value="250.00" />
+        <field name="td_effectivefrom" value="2026-01-01T00:00:00Z" />
+        <field name="td_departmentid" value="00000000-0000-0000-1000-000000000001" lookupentity="td_department" lookupentityname="00000000-0000-0000-1000-000000000001" />
+        <field name="td_active" value="True" />
+      </record>
+    </records>
+  </entity>
+  <entity name="td_travelrequest" displayname="Travel Request">
+    <records>
+      <record id="00000000-0000-0000-4000-000000000001">
+        <field name="td_travelrequestid" value="00000000-0000-0000-4000-000000000001" lookupentity="td_travelrequest" lookupentityname="00000000-0000-0000-4000-000000000001" />
+        <field name="td_name" value="TD-2027-0001" />
+        <field name="td_employeeid" value="00000000-0000-0000-2000-000000000001" lookupentity="td_employee" lookupentityname="00000000-0000-0000-2000-000000000001" />
+        <field name="td_departmentid" value="00000000-0000-0000-1000-000000000001" lookupentity="td_department" lookupentityname="00000000-0000-0000-1000-000000000001" />
+        <field name="td_destination" value="Seattle" />
+        <field name="td_businesspurpose" value="Fictional training workshop" />
+        <field name="td_startdate" value="2027-01-12T09:00:00Z" />
+        <field name="td_enddate" value="2027-01-14T17:00:00Z" />
+        <field name="td_estimatedamount" value="750.00" />
+        <field name="td_policyid" value="00000000-0000-0000-3000-000000000001" lookupentity="td_travelpolicy" lookupentityname="00000000-0000-0000-3000-000000000001" />
+        <field name="td_status" value="795710003" />
+        <field name="td_submissionversion" value="1" />
+        <field name="td_idempotencykey" value="SYN-REQ-0001-V1" />
+        <field name="td_overbudget" value="False" />
+        <field name="td_submittedon" value="2026-12-01T12:00:00Z" />
+      </record>
+      <record id="00000000-0000-0000-4000-000000000002">
+        <field name="td_travelrequestid" value="00000000-0000-0000-4000-000000000002" lookupentity="td_travelrequest" lookupentityname="00000000-0000-0000-4000-000000000002" />
+        <field name="td_name" value="TD-2027-0002" />
+        <field name="td_employeeid" value="00000000-0000-0000-2000-000000000001" lookupentity="td_employee" lookupentityname="00000000-0000-0000-2000-000000000001" />
+        <field name="td_departmentid" value="00000000-0000-0000-1000-000000000001" lookupentity="td_department" lookupentityname="00000000-0000-0000-1000-000000000001" />
+        <field name="td_destination" value="Denver" />
+        <field name="td_businesspurpose" value="Fictional governance summit" />
+        <field name="td_startdate" value="2027-02-10T09:00:00Z" />
+        <field name="td_enddate" value="2027-02-12T17:00:00Z" />
+        <field name="td_estimatedamount" value="2500.00" />
+        <field name="td_policyid" value="00000000-0000-0000-3000-000000000001" lookupentity="td_travelpolicy" lookupentityname="00000000-0000-0000-3000-000000000001" />
+        <field name="td_status" value="795710002" />
+        <field name="td_submissionversion" value="1" />
+        <field name="td_idempotencykey" value="SYN-REQ-0002-V1" />
+        <field name="td_overbudget" value="False" />
+        <field name="td_submittedon" value="2026-12-02T12:00:00Z" />
+      </record>
+      <record id="00000000-0000-0000-4000-000000000003">
+        <field name="td_travelrequestid" value="00000000-0000-0000-4000-000000000003" lookupentity="td_travelrequest" lookupentityname="00000000-0000-0000-4000-000000000003" />
+        <field name="td_name" value="TD-2027-0003" />
+        <field name="td_employeeid" value="00000000-0000-0000-2000-000000000001" lookupentity="td_employee" lookupentityname="00000000-0000-0000-2000-000000000001" />
+        <field name="td_departmentid" value="00000000-0000-0000-1000-000000000001" lookupentity="td_department" lookupentityname="00000000-0000-0000-1000-000000000001" />
+        <field name="td_destination" value="Austin" />
+        <field name="td_businesspurpose" value="Fictional audit workshop" />
+        <field name="td_startdate" value="2027-03-08T09:00:00Z" />
+        <field name="td_enddate" value="2027-03-09T17:00:00Z" />
+        <field name="td_estimatedamount" value="900.00" />
+        <field name="td_policyid" value="00000000-0000-0000-3000-000000000001" lookupentity="td_travelpolicy" lookupentityname="00000000-0000-0000-3000-000000000001" />
+        <field name="td_status" value="795710005" />
+        <field name="td_submissionversion" value="1" />
+        <field name="td_idempotencykey" value="SYN-REQ-0003-V1" />
+        <field name="td_overbudget" value="False" />
+        <field name="td_submittedon" value="2026-12-03T12:00:00Z" />
+      </record>
+    </records>
+  </entity>
+  <entity name="td_expenseitem" displayname="Expense Item">
+    <records>
+      <record id="00000000-0000-0000-5000-000000000001">
+        <field name="td_expenseitemid" value="00000000-0000-0000-5000-000000000001" />
+        <field name="td_name" value="Fictional rail ticket" />
+        <field name="td_travelrequestid" value="00000000-0000-0000-4000-000000000001" lookupentity="td_travelrequest" lookupentityname="00000000-0000-0000-4000-000000000001" />
+        <field name="td_category" value="795710101" />
+        <field name="td_amount" value="68.00" />
+        <field name="td_expensedate" value="2027-01-12T00:00:00Z" />
+        <field name="td_receiptreference" value="SYN-RAIL-001" />
+      </record>
+      <record id="00000000-0000-0000-5000-000000000002">
+        <field name="td_expenseitemid" value="00000000-0000-0000-5000-000000000002" />
+        <field name="td_name" value="Fictional hotel" />
+        <field name="td_travelrequestid" value="00000000-0000-0000-4000-000000000001" lookupentity="td_travelrequest" lookupentityname="00000000-0000-0000-4000-000000000001" />
+        <field name="td_category" value="795710102" />
+        <field name="td_amount" value="245.00" />
+        <field name="td_expensedate" value="2027-01-13T00:00:00Z" />
+        <field name="td_receiptreference" value="SYN-HOTEL-001" />
+      </record>
+    </records>
+  </entity>
+  <entity name="td_approvalrecord" displayname="Approval Record">
+    <records>
+      <record id="00000000-0000-0000-6000-000000000001">
+        <field name="td_approvalrecordid" value="00000000-0000-0000-6000-000000000001" />
+        <field name="td_name" value="APR-2026-0001" />
+        <field name="td_travelrequestid" value="00000000-0000-0000-4000-000000000001" lookupentity="td_travelrequest" lookupentityname="00000000-0000-0000-4000-000000000001" />
+        <field name="td_stage" value="795710200" />
+        <field name="td_decision" value="795710301" />
+        <field name="td_approverobjectid" value="synthetic-manager-1" />
+        <field name="td_approvedat" value="2026-12-01T14:00:00Z" />
+        <field name="td_comment" value="Synthetic manager approval" />
+        <field name="td_durationminutes" value="120" />
+      </record>
+      <record id="00000000-0000-0000-6000-000000000002">
+        <field name="td_approvalrecordid" value="00000000-0000-0000-6000-000000000002" />
+        <field name="td_name" value="APR-2026-0002" />
+        <field name="td_travelrequestid" value="00000000-0000-0000-4000-000000000002" lookupentity="td_travelrequest" lookupentityname="00000000-0000-0000-4000-000000000002" />
+        <field name="td_stage" value="795710200" />
+        <field name="td_decision" value="795710301" />
+        <field name="td_approverobjectid" value="synthetic-manager-1" />
+        <field name="td_approvedat" value="2026-12-02T14:00:00Z" />
+        <field name="td_comment" value="Synthetic finance stage pending" />
+        <field name="td_durationminutes" value="120" />
+      </record>
+    </records>
+  </entity>
+  <entity name="td_auditlog" displayname="Audit Log">
+    <records>
+      <record id="00000000-0000-0000-7000-000000000001">
+        <field name="td_auditlogid" value="00000000-0000-0000-7000-000000000001" />
+        <field name="td_name" value="Synthetic request submitted" />
+        <field name="td_travelrequestid" value="00000000-0000-0000-4000-000000000001" lookupentity="td_travelrequest" lookupentityname="00000000-0000-0000-4000-000000000001" />
+        <field name="td_actorobjectid" value="synthetic-employee-1" />
+        <field name="td_action" value="SUBMITTED" />
+        <field name="td_correlationid" value="SYN-REQ-0001-V1" />
+        <field name="td_occurredon" value="2026-12-01T12:00:00Z" />
+        <field name="td_severity" value="795710400" />
+      </record>
+      <record id="00000000-0000-0000-7000-000000000002">
+        <field name="td_auditlogid" value="00000000-0000-0000-7000-000000000002" />
+        <field name="td_name" value="Synthetic manager approval" />
+        <field name="td_travelrequestid" value="00000000-0000-0000-4000-000000000001" lookupentity="td_travelrequest" lookupentityname="00000000-0000-0000-4000-000000000001" />
+        <field name="td_actorobjectid" value="synthetic-manager-1" />
+        <field name="td_action" value="APPROVED" />
+        <field name="td_oldvalue" value="Pending Manager" />
+        <field name="td_newvalue" value="Approved" />
+        <field name="td_correlationid" value="SYN-REQ-0001-V1" />
+        <field name="td_occurredon" value="2026-12-01T14:00:00Z" />
+        <field name="td_severity" value="795710400" />
+      </record>
+      <record id="00000000-0000-0000-7000-000000000003">
+        <field name="td_auditlogid" value="00000000-0000-0000-7000-000000000003" />
+        <field name="td_name" value="Synthetic rejection" />
+        <field name="td_travelrequestid" value="00000000-0000-0000-4000-000000000003" lookupentity="td_travelrequest" lookupentityname="00000000-0000-0000-4000-000000000003" />
+        <field name="td_actorobjectid" value="synthetic-manager-1" />
+        <field name="td_action" value="REJECTED" />
+        <field name="td_oldvalue" value="Pending Manager" />
+        <field name="td_newvalue" value="Rejected" />
+        <field name="td_correlationid" value="SYN-REQ-0003-V1" />
+        <field name="td_occurredon" value="2026-12-03T14:00:00Z" />
+        <field name="td_severity" value="795710401" />
+      </record>
+    </records>
+  </entity>
+</entities>

@@ -6,7 +6,9 @@ The independent source-controlled Power Platform project was created without mod
 
 ## Blockers
 
-The local machine had no PAC authentication profile and no accessible tenant could be discovered without interactive Microsoft authorization. This prevented actual solution import, Canvas App save/export, cloud-flow execution, connector binding, Dataverse RBAC API testing, Power BI refresh, and authentic screenshots/video.
+The real unmanaged Developer environment imported the solution, Canvas component, roles, flows, and 16 synthetic records. Runtime acceptance is blocked because the player reports **You need a Power Apps license to use this app**. PAC entitlement data reports AppPass capacity 0.0; no paid or trial activation is attempted.
+
+Microsoft policy deprecates unmanaged developer environments. Existing instances suspend on 2026-12-15 and deletion begins on 2027-01-15. Managed Environment use requires premium rights not present for this account. The backups are therefore the durable deliverable.
 
 ## Decisions
 
@@ -23,6 +25,6 @@ The local machine had no PAC authentication profile and no accessible tenant cou
 - Correct Dataverse unpacked component formats were derived from Microsoft/PnP references after real pack failures.
 - Reproducible generation, tests, package command, CI workflow, and deployment script now exist.
 
-## Next action after login
+## Next action
 
-Run `pac auth create`, import in a developer environment, bind connections, assign roles, enable flows, save/unpack the actual Canvas App, refresh the Power BI project, execute the live acceptance matrix, capture genuine evidence, and only then mark runtime scenarios `VERIFIED`.
+Do not retry the failed 30-day trial. Move/export the verified solution to an organization-provided licensed sandbox or premium environment if one is later authorized. Bind Dataverse/Outlook/SharePoint connections, turn on flows, run the platform matrix, and then publish `v1.1.0`.
