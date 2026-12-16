@@ -435,11 +435,64 @@ const routeFlow = {
   }
 };
 routeFlow.schemaVersion = "1.0.0.0";
-const orchestratorActions = routeFlow.properties.definition.actions.Scope_Try.actions.Guard_idempotency.else.actions;
-orchestratorActions.Manager_approval.runAfter = { Log_started: ["Succeeded"] };
+const tryActions = routeFlow.properties.definition.actions.Scope_Try.actions;
+const orchestratorActions = tryActions.Guard_idempotency.else.actions;
+tryActions.Guard_idempotency.runAfter = { Get_request: ["Succeeded"] };
+function getApprovalRow(entityName, recordId, predecessor) {
+  return {
+    type: "OpenApiConnection",
+    inputs: {
+      host: { connectionName: "td_sharedcommondataserviceforapps", operationId: "GetItem" },
+      parameters: { entityName, recordId }
+    },
+    ...(predecessor ? { runAfter: { [predecessor]: ["Succeeded"] } } : {})
+  };
+}
+function useStandardApproval(action) {
+  const { title, assignedTo, details } = action.inputs.parameters;
+  action.type = "OpenApiConnectionWebhook";
+  action.inputs.host.operationId = "StartAndWaitForAnApproval";
+  action.inputs.parameters = {
+    approvalType: "Basic",
+    "WebhookApprovalCreationInput/title": title,
+    "WebhookApprovalCreationInput/assignedTo": assignedTo,
+    ...(details ? { "WebhookApprovalCreationInput/details": details } : {}),
+    "WebhookApprovalCreationInput/enableReassignment": false
+  };
+}
+orchestratorActions.Get_requestor = getApprovalRow(
+  "td_employees", "@outputs('Get_request')?['body/_td_employeeid_value']", "Log_started"
+);
+orchestratorActions.Get_manager = getApprovalRow(
+  "td_employees", "@outputs('Get_requestor')?['body/_td_managerid_value']", "Get_requestor"
+);
+orchestratorActions.Manager_approval.inputs.parameters.assignedTo = "@outputs('Get_manager')?['body/td_email']";
+useStandardApproval(orchestratorActions.Manager_approval);
+orchestratorActions.Manager_approval.runAfter = { Get_manager: ["Succeeded"] };
 const financeRoute = orchestratorActions.Route_finance_if_required;
+financeRoute.actions.Get_department = getApprovalRow(
+  "td_departments", "@outputs('Get_request')?['body/_td_departmentid_value']"
+);
+financeRoute.actions.Set_pending_finance = {
+  type: "OpenApiConnection",
+  runAfter: { Get_department: ["Succeeded"] },
+  inputs: {
+    host: { connectionName: "td_sharedcommondataserviceforapps", operationId: "UpdateRecord" },
+    parameters: {
+      entityName: "td_travelrequests",
+      recordId: "@outputs('Get_request')?['body/td_travelrequestid']",
+      item: { td_status: 795710002 }
+    }
+  }
+};
+financeRoute.actions.Finance_approval.inputs.parameters.assignedTo =
+  "@outputs('Get_department')?['body/td_financeapproverobjectid']";
+useStandardApproval(financeRoute.actions.Finance_approval);
+financeRoute.actions.Finance_approval.runAfter = { Set_pending_finance: ["Succeeded"] };
 const finalUpdate = orchestratorActions.Update_final_status;
 const successNotice = orchestratorActions.Notify_requestor;
+const requestorEmail = "@outputs('Get_requestor')?['body/td_email']";
+successNotice.inputs.parameters.to = requestorEmail;
 delete finalUpdate.runAfter;
 delete orchestratorActions.Route_finance_if_required;
 delete orchestratorActions.Update_final_status;
@@ -473,7 +526,7 @@ financeRoute.actions.Finance_decision_gate = {
         inputs: {
           host: { connectionName: "td_sharedoffice365", operationId: "SendEmailV2" },
           parameters: {
-            to: "@parameters('td_OutlookSenderMailbox')",
+            to: requestorEmail,
             subject: "Travel request requires action",
             body: "<p>Finance Rejected or Returned the travel request. The approver comment identifies the next step.</p>"
           }
@@ -515,7 +568,7 @@ orchestratorActions.Manager_decision_gate = {
         inputs: {
           host: { connectionName: "td_sharedoffice365", operationId: "SendEmailV2" },
           parameters: {
-            to: "@parameters('td_OutlookSenderMailbox')",
+            to: requestorEmail,
             subject: "Travel request requires action",
             body: "<p>The travel request was Rejected or Returned. The approver comment identifies the next step.</p>"
           }

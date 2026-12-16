@@ -48,6 +48,20 @@ test(9, "Server security roles packaged", "PACKAGE", () => {
   assert.equal((xml.match(/type="20"/g) || []).length, 4);
 });
 test(10, "Duplicate trigger protection", "SOURCE", () => assert.match(read("src/flows/TD-TravelRequestApproval.definition.json"), /Guard_idempotency|td_lastflowrunid|Idempotency/));
+test(18, "Approvals use request-linked identities", "SOURCE", () => {
+  const approval = JSON.parse(read("src/flows/TD-TravelRequestApproval.definition.json"));
+  const actions = approval.properties.definition.actions.Scope_Try.actions.Guard_idempotency.else.actions;
+  const finance = actions.Manager_decision_gate.actions.Route_finance_if_required.actions;
+  assert.equal(actions.Get_requestor.inputs.parameters.recordId, "@outputs('Get_request')?['body/_td_employeeid_value']");
+  assert.equal(actions.Get_manager.inputs.parameters.recordId, "@outputs('Get_requestor')?['body/_td_managerid_value']");
+  assert.equal(actions.Manager_approval.inputs.parameters["WebhookApprovalCreationInput/assignedTo"],
+    "@outputs('Get_manager')?['body/td_email']");
+  assert.equal(finance.Finance_approval.inputs.parameters["WebhookApprovalCreationInput/assignedTo"],
+    "@outputs('Get_department')?['body/td_financeapproverobjectid']");
+  assert.equal(finance.Set_pending_finance.inputs.parameters.item.td_status, 795710002);
+  assert.equal(finance.Finance_decision_gate.actions.Notify_requestor.inputs.parameters.to,
+    "@outputs('Get_requestor')?['body/td_email']");
+});
 test(11, "Approval audit completeness", "SOURCE", () => assert.match(read("src/flows/TD-TravelRequestApproval.definition.json"), /Log_started/));
 test(12, "Notifications and failure handling", "SOURCE", () => {
   const flow = read("src/flows/TD-TravelRequestApproval.definition.json");

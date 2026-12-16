@@ -118,21 +118,58 @@
                     }
                   },
                   "Manager_approval": {
-                    "type": "OpenApiConnection",
+                    "type": "OpenApiConnectionWebhook",
                     "inputs": {
                       "host": {
                         "connectionName": "td_sharedapprovals",
-                        "operationId": "CreateAndWaitForAnApproval"
+                        "operationId": "StartAndWaitForAnApproval"
                       },
                       "parameters": {
-                        "approvalType": "CustomResponse",
-                        "title": "Travel request @{outputs('Get_request')?['body/td_name']}",
-                        "assignedTo": "@outputs('Get_request')?['body/_td_employeeid_value@Microsoft.Dynamics.CRM.lookuplogicalname']",
-                        "details": "Destination: @{outputs('Get_request')?['body/td_destination']} Amount: @{outputs('Get_request')?['body/td_estimatedamount']}"
+                        "approvalType": "Basic",
+                        "WebhookApprovalCreationInput/title": "Travel request @{outputs('Get_request')?['body/td_name']}",
+                        "WebhookApprovalCreationInput/assignedTo": "@outputs('Get_manager')?['body/td_email']",
+                        "WebhookApprovalCreationInput/details": "Destination: @{outputs('Get_request')?['body/td_destination']} Amount: @{outputs('Get_request')?['body/td_estimatedamount']}",
+                        "WebhookApprovalCreationInput/enableReassignment": false
+                      }
+                    },
+                    "runAfter": {
+                      "Get_manager": [
+                        "Succeeded"
+                      ]
+                    }
+                  },
+                  "Get_requestor": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "td_sharedcommondataserviceforapps",
+                        "operationId": "GetItem"
+                      },
+                      "parameters": {
+                        "entityName": "td_employees",
+                        "recordId": "@outputs('Get_request')?['body/_td_employeeid_value']"
                       }
                     },
                     "runAfter": {
                       "Log_started": [
+                        "Succeeded"
+                      ]
+                    }
+                  },
+                  "Get_manager": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "td_sharedcommondataserviceforapps",
+                        "operationId": "GetItem"
+                      },
+                      "parameters": {
+                        "entityName": "td_employees",
+                        "recordId": "@outputs('Get_requestor')?['body/_td_managerid_value']"
+                      }
+                    },
+                    "runAfter": {
+                      "Get_requestor": [
                         "Succeeded"
                       ]
                     }
@@ -166,16 +203,56 @@
                         },
                         "actions": {
                           "Finance_approval": {
-                            "type": "OpenApiConnection",
+                            "type": "OpenApiConnectionWebhook",
                             "inputs": {
                               "host": {
                                 "connectionName": "td_sharedapprovals",
-                                "operationId": "CreateAndWaitForAnApproval"
+                                "operationId": "StartAndWaitForAnApproval"
                               },
                               "parameters": {
-                                "approvalType": "CustomResponse",
-                                "title": "Finance review: @{outputs('Get_request')?['body/td_name']}",
-                                "assignedTo": "@parameters('td_OutlookSenderMailbox')"
+                                "approvalType": "Basic",
+                                "WebhookApprovalCreationInput/title": "Finance review: @{outputs('Get_request')?['body/td_name']}",
+                                "WebhookApprovalCreationInput/assignedTo": "@outputs('Get_department')?['body/td_financeapproverobjectid']",
+                                "WebhookApprovalCreationInput/enableReassignment": false
+                              }
+                            },
+                            "runAfter": {
+                              "Set_pending_finance": [
+                                "Succeeded"
+                              ]
+                            }
+                          },
+                          "Get_department": {
+                            "type": "OpenApiConnection",
+                            "inputs": {
+                              "host": {
+                                "connectionName": "td_sharedcommondataserviceforapps",
+                                "operationId": "GetItem"
+                              },
+                              "parameters": {
+                                "entityName": "td_departments",
+                                "recordId": "@outputs('Get_request')?['body/_td_departmentid_value']"
+                              }
+                            }
+                          },
+                          "Set_pending_finance": {
+                            "type": "OpenApiConnection",
+                            "runAfter": {
+                              "Get_department": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": {
+                              "host": {
+                                "connectionName": "td_sharedcommondataserviceforapps",
+                                "operationId": "UpdateRecord"
+                              },
+                              "parameters": {
+                                "entityName": "td_travelrequests",
+                                "recordId": "@outputs('Get_request')?['body/td_travelrequestid']",
+                                "item": {
+                                  "td_status": 795710002
+                                }
                               }
                             }
                           },
@@ -213,7 +290,7 @@
                                     "operationId": "SendEmailV2"
                                   },
                                   "parameters": {
-                                    "to": "@parameters('td_OutlookSenderMailbox')",
+                                    "to": "@outputs('Get_requestor')?['body/td_email']",
                                     "subject": "Travel request @{outputs('Get_request')?['body/td_name']} approved",
                                     "body": "<p>The request was approved.</p>"
                                   }
@@ -253,7 +330,7 @@
                                       "operationId": "SendEmailV2"
                                     },
                                     "parameters": {
-                                      "to": "@parameters('td_OutlookSenderMailbox')",
+                                      "to": "@outputs('Get_requestor')?['body/td_email']",
                                       "subject": "Travel request requires action",
                                       "body": "<p>Finance Rejected or Returned the travel request. The approver comment identifies the next step.</p>"
                                     }
@@ -300,7 +377,7 @@
                                   "operationId": "SendEmailV2"
                                 },
                                 "parameters": {
-                                  "to": "@parameters('td_OutlookSenderMailbox')",
+                                  "to": "@outputs('Get_requestor')?['body/td_email']",
                                   "subject": "Travel request @{outputs('Get_request')?['body/td_name']} approved",
                                   "body": "<p>The request was approved.</p>"
                                 }
@@ -342,7 +419,7 @@
                               "operationId": "SendEmailV2"
                             },
                             "parameters": {
-                              "to": "@parameters('td_OutlookSenderMailbox')",
+                              "to": "@outputs('Get_requestor')?['body/td_email']",
                               "subject": "Travel request requires action",
                               "body": "<p>The travel request was Rejected or Returned. The approver comment identifies the next step.</p>"
                             }
@@ -362,6 +439,11 @@
                     }
                   }
                 }
+              },
+              "runAfter": {
+                "Get_request": [
+                  "Succeeded"
+                ]
               }
             }
           }
