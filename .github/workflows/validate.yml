@@ -14,3 +14,4 @@ jobs:
           solution-file: artifacts/TravelDeskPowerPlatform_1_0_0_0_unmanaged.zip
           solution-type: Unmanaged
       - run: node tests/acceptance.mjs
+      - run: node --test tests/linked-qa-definition.mjs
