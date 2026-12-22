@@ -26,6 +26,9 @@ test('submission and expense-total definitions fail closed on invalid input and 
     assert.match(gate, /lessOrEquals\(length.*150/)
     assert.match(gate, /lessOrEquals\(length.*500/)
     assert.ok(JSON.stringify(policy).includes('greaterOrEquals(coalesce(item()'))
+    const response = policy.actions.Respond.inputs.body.result
+    assert.ok(response.includes("equals(variables('decision')?['passed'],false)),variables('decision'),json("))
+    assert.ok(response.includes("equals(actions('Mark_submitted')?['status'],'Succeeded'),setProperty("))
     const submission = policy.actions.Submit_if_requested.actions.Still_current.actions
     assert.deepEqual(submission.Submit_request.runAfter, { Save_policy_snapshot: ['Succeeded'] })
     execFileSync(process.execPath, [script('add-qa-expense-total.mjs'), files[1], files[2], 'qa@example.invalid', parent])

@@ -75,5 +75,45 @@ class Boundary(unittest.TestCase):
             extend(self.flow, self.ids)
 
 
+
+class SubmissionCohort(unittest.TestCase):
+    def test_reject_duplicate_or_nonfresh_ids(self):
+        package = runpy.run_path(str(scripts / 'build-qa-submit.py'))['build']
+        with tempfile.TemporaryDirectory() as directory:
+            d = Path(directory)
+            scope = {label: str(uuid4()) for label in ['ZERO','END','MAP','CAP','RACE','CLAIM']}
+            scope['ZERO'] = scope['CLAIM']
+            (d/'scope.json').write_text(json.dumps(dict(ids=scope)),encoding='utf8')
+            with self.assertRaisesRegex(ValueError, 'six isolated'):
+                package(d/'never-opened.zip',d/'scope.json',d/'output.zip')
+            self.assertFalse((d/'output.zip').exists())
+
+
+
+class SecurityPilot(unittest.TestCase):
+    def test_role_scope(self):
+        pilot = runpy.run_path(str(scripts / 'build-qa-security.py'))
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'pilot'
+            pilot['create'](output)
+            entities = list(output.glob('Entities/*/Entity.xml'))
+            self.assertEqual(len(entities), 7)
+            for file in entities:
+                name = ET.parse(file).findtext('Name')
+                self.assertTrue(name.startswith('td_qasec'))
+                expected = 'OrgOwned' if name in ('td_qasecdepartment','td_qasectravelpolicy') else 'UserOwned'
+                self.assertEqual(ET.parse(file).findtext('EntityInfo/entity/OwnershipTypeMask'), expected)
+            roles = list(output.glob('Roles/*.xml'))
+            self.assertEqual(len(roles), 4)
+            for file in roles:
+                for grant in ET.parse(file).findall('.//RolePrivilege'):
+                    name = grant.get('name')
+                    self.assertIn('td_qasec', name)
+                    if not name.endswith(('td_qasecdepartment','td_qasectravelpolicy')):
+                        self.assertEqual(grant.get('level'), 'Basic')
+                    if file.stem in ('qa_Manager','qa_Finance'):
+                        self.assertTrue(name.startswith('prvRead'))
+
+
 if __name__ == '__main__':
     unittest.main()

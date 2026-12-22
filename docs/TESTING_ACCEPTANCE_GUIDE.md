@@ -1,11 +1,11 @@
 # Testing & Acceptance Guide
 
 The authoritative original 15 scenarios and supplemental 16–18 are in
-[TEST_REPORT.md](../TEST_REPORT.md). Current original results are 9 PASS,
-5 PARTIAL and 1 BLOCKED. Existing real run and record evidence is in
+[TEST_REPORT.md](../TEST_REPORT.md). Current original results are 12 PASS,
+2 PARTIAL and 1 BLOCKED. Existing real run and record evidence is in
 [QA results](QA_RESULTS.md) and [HANDOFF](../HANDOFF.md).
 
-## Pending cloud verification queue
+## Cloud test procedure and remaining coverage
 
 | Priority | Test | Required evidence |
 |---|---|---|
@@ -77,3 +77,29 @@ Use `node --test tests/powerbi-data.mjs` to check the local model's five CSV inp
 [QA results](QA_RESULTS.md) records the three independent parent reads. Reconcile 500 × 1.25 + 7.31 = 632.31, a separate 987.65 and zero. Compare each response to the selected ID, verify no approval and preserve the action failure if the response is missing. Four Python tests cover local branch construction. Desktop reconciliation uses the runtime query outputs described in the [dictionary](../src/power-bi/DATA_DICTIONARY.md#desktop-checkpoint).
 
 For the formal submit cases snapshot request status, version, claim, budget revision, approvals and history. Use fresh isolated fixtures for disabled and expired policies, overlapping policies, the exact effective dates, cap and one cent over, exact threshold and one cent over, budget exhaustion, stale revision and invalid fields. Require unchanged business state on denial. Over-budget routing requires Finance when otherwise eligible. Before any successful submit verify that native routing is restricted to the authorized QA identity.
+
+## Formal submission and concurrency
+
+Use the QA Player under Power Apps → Apps. Load the employee request gallery and select by the complete synthetic request number. Compare the Editing label with that number before invoking Submit saved QA draft. A previous result may remain on screen for several seconds. Match each result to its own flow start time, selection and final response. Capture the settled result. A transient screenshot for the missing-department case showed the previous result, so the final capture was explicitly marked retrospective.
+
+![Zero amount blocked](submit-zero-redacted.png)
+
+![No applicable policy](submit-policy-redacted.png)
+
+![Above the cap](submit-cap-redacted.png)
+
+![Concurrent budget change](submit-budget-redacted.png)
+
+The four images show actual Player messages. Captions describe the private fixture and independent checks. Missing department produced the same general invalid-draft message as zero. The cap error lists several causes. Distinguish it by checking that the other fields were valid and the cap alone was exceeded. Compare both scoped FetchXML snapshots before the positive case. Six requests remained Draft v0, and no approval or audit existed.
+
+For concurrency use the same new, eligible USD 91 request in two loaded sessions. Require the native trigger to match only that ID, name, Pending Manager status and version 1. Both runs started in the same second. The measured interval between Player invocations was 472 ms. The service returned one success and one failure. Submit the failed caller again before the manager responds. It must reject the stale draft.
+
+![Losing submitter](dual-denied-redacted.png)
+
+![Winning submitter](dual-accepted-redacted.png)
+
+Open Power Automate → Approvals → Received. Match the synthetic number, ID and version to the pending record. With specific authorization, confirm one Approve response. Match exactly one snapshot, approval claim, manager decision, manager history and pending notification. Verify deterministic IDs from qa-operation-key.mjs. A successful parent run can contain an inner denial.
+
+![Conditional create and ETag conflicts](qa-etag-redacted.png)
+
+![Dataverse bounded retry and stop evidence](qa-retry-redacted.png)

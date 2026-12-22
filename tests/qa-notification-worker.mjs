@@ -25,3 +25,21 @@ test('ambiguous send cannot be automatically replayed', async () => {
   assert.equal(await processNotification('same', io), 'NOT_READY')
   assert.equal(io.count(), 1)
 })
+
+test('pre-dispatch faults back off twice and then stop', async () => {
+  const io = fixture(() => { throw Object.assign(Error('offline'), { definitelyNotSent: true }) })
+  assert.equal(await processNotification('test', io, 0), 'retry')
+  assert.equal(await processNotification('test', io, 59999), 'NOT_READY')
+  assert.equal(await processNotification('test', io, 60000), 'retry')
+  assert.equal(await processNotification('test', io, 179999), 'NOT_READY')
+  assert.equal(await processNotification('test', io, 180000), 'reconcile')
+  assert.equal(await processNotification('test', io, 999999), 'NOT_READY')
+  assert.equal(io.count(), 3)
+})
+
+test('stale or unauthorized queue entries cannot dispatch', async () => {
+  const io = fixture()
+  assert.equal(await processNotification('test', { ...io, readRequest: async () => ({version: 1, status: 'Approved'}) }), 'STALE')
+  assert.equal(await processNotification('test', { ...io, verifyRecipient: async () => false }), 'UNAUTHORIZED')
+  assert.equal(io.count(), 0)
+})

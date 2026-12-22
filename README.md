@@ -16,8 +16,8 @@ Isolated QA verified two-stage approval, Manager and Finance rejection, low-amou
 | --- | --- | --- |
 | PAC solution source and package | `VERIFIED` | Source and live exports under release assets |
 | Dataverse model, relationships, choices, security roles | `VERIFIED` | Imported/published and re-exported from the Developer environment |
-| Cloud flows | QA verified in part | Original flows remain off. QA approval and total paths ran. Concurrent submission and recovery remain open. |
-| Canvas | Eight pages packed locally | The published three-screen QA app passed selected Player tests. Full migration and phone runtime remain open. |
+| Cloud flows | QA verified in part | Original flows remain off. QA approval and total paths ran. Two concurrent submissions produced one approval. A separate fault queue stopped after three attempts. Outlook delivery remains open. |
+| Canvas | Eight pages validated in Studio | The published three-screen QA app passed selected Player tests. Independent eight-page Player verification and phone runtime remain open. |
 | SharePoint and Outlook | Partial | QA library upload and link verified. In-app upload and Outlook delivery remain open. |
 | Power BI Project sources and DAX measures | Desktop CSV refresh verified | `src/power-bi` |
 | Local structural and policy/routing acceptance tests | `VERIFIED` | `artifacts/acceptance-results.json` |

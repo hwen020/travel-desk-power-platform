@@ -174,7 +174,7 @@ if (submitEnabled) {
         }, deny('Draft or budget changed during validation')), 'Read_budget_before_submit')
     }, {}), 'Validate', ['Succeeded', 'Failed', 'TimedOut', 'Skipped'])
   definition.actions.Respond.runAfter = { Submit_if_requested: ['Succeeded', 'Failed', 'TimedOut', 'Skipped'] }
-  definition.actions.Respond.inputs.body.result = `@string(if(equals(triggerBody()?['text'],'${requestId}|submit'),if(equals(actions('Submit_if_requested')?['status'],'Succeeded'),if(equals(actions('Mark_submitted')?['status'],'Succeeded'),setProperty(variables('decision'),'submitted',true),json('{"passed":false,"reason":"Submit not completed"}')),json('{"passed":false,"reason":"Submit failed; refresh request before retry"}')),if(equals(actions('Validate')?['status'],'Succeeded'),variables('decision'),json('{"passed":false,"reason":"Validation failed"}'))))`
+  definition.actions.Respond.inputs.body.result = `@string(if(equals(triggerBody()?['text'],'${requestId}|submit'),if(equals(actions('Submit_if_requested')?['status'],'Succeeded'),if(equals(actions('Mark_submitted')?['status'],'Succeeded'),setProperty(variables('decision'),'submitted',true),if(and(equals(actions('Validate')?['status'],'Succeeded'),equals(variables('decision')?['passed'],false)),variables('decision'),json('{"passed":false,"reason":"Submit not completed"}'))),json('{"passed":false,"reason":"Submit failed; refresh request before retry"}')),if(equals(actions('Validate')?['status'],'Succeeded'),variables('decision'),json('{"passed":false,"reason":"Validation failed"}'))))`
 }
 const actionNames = new Set()
 function checkActions(actions) {

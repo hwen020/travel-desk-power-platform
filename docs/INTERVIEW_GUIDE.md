@@ -74,3 +74,33 @@ I placed 500 expenses of USD 1.25 and one of USD 7.31 on a separate draft. The P
 The grand total matched while the date filter was ineffective. After restoring the relationship and fixing the measure, all 48 populated months reconciled against the source rows.
 
 总额正确时，每月仍可能显示相同总额。修复后按月份、部门和数据来源逐组对账，确认筛选确实生效。
+
+## What did the simultaneous test prove? / 双会话实测证明了什么？
+
+Two Player invocations were 472 ms apart. One caller succeeded. The other had to refresh, then received a stale-draft denial. I matched one snapshot, one approval claim, one native decision and one Manager history. Both sessions belonged to the same authorized account.
+
+两个会话提交同一份申请的同一版本。数据库的唯一主键阻止重复写入。审批人只确认一次，随后我核对了申请版本、历史和通知意图。这项测试没有验证四个身份之间的权限隔离。
+
+## Is the budget safe under concurrency? / 预算并发是否完全解决？
+
+I changed the isolated department budget by one cent between the reads. The flow detected the change and refused submission. Two distinct requests could still consume the same remaining amount. A production design should reserve funds within a transaction and release them on cancellation.
+
+首次读取和提交前复查之间，测试预算减少了一美分。申请没有进入审批，预算已恢复。不同申请同时占用同一笔余额仍需要事务内预留和冲销。
+
+## How do you avoid duplicate delivery? / 如何避免重复发送？
+
+Claim the queue entry with the observed ETag before dispatch. A stale worker must reconcile. If the sender cannot establish whether the message left the system, keep the unknown state until an operator checks delivery. The QA fault adapter deliberately stops before external delivery.
+
+发送前按读取到的 ETag 认领队列。只有能够确认尚未发送的失败才允许有限重试。发送结果不明时先核实投递记录。本轮没有向外部邮箱投递。
+
+## Why did a successful import fail acceptance? / 为什么导入成功仍不能通过验收？
+
+The service accepted the solution and returned the eight screen files. Player could not publish the document and Studio returned an opening error. I retained the working QA app, compared the exported files and tested the modern source layout. A functioning Player is a separate acceptance gate.
+
+平台可以接受解决方案，却无法打开其中的应用。需要核对实际连接、控件和公式，再按角色逐页在 Player 操作。正式应用保持原样。
+
+## What did export reveal about security? / 为什么导出后还要复核权限？
+
+The pilot returned every requested table grant plus four Global SharePoint privileges per role. I checked direct and team assignments and held the pilot unassigned. Actual isolation requires independent users, a cross-owner denial test and a separate document test.
+
+云端读回发现每个角色额外包含四项全局 SharePoint 权限。用户和团队分配查询均为空。下一步需要管理员复核实际权限，再用独立账号测试跨记录和文件直链访问。

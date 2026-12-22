@@ -1,7 +1,7 @@
 [
   {
     "CdsFCBContext": "{\"FileType\":true,\"ImageExternalStorage\":true}",
-    "EntitySetName": "td_travelpolicies",
+    "EntitySetName": "td_travelpolicys",
     "IsHidden": false,
     "IsSampleData": false,
     "IsWritable": true,

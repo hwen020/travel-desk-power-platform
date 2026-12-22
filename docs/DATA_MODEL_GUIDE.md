@@ -168,3 +168,32 @@ The original branch requests up to 5,000 rows and rejects a full page or continu
 ## Identity boundary
 
 All seven project tables are organization-owned. Four imported roles had zero direct users and zero assigned teams at inspection. A global table permission would expose unrelated requests. Before adding principals, migrate sensitive records to a user/team-owned design in isolation. Map employee ownership to the request and children, grant the assigned manager access for that stage and grant finance only the routed records. Separate policy maintenance from approval and restrict audit writes to the service. Test read, update and direct receipt access as each principal, including reassignment and revoked access.
+
+## Persisted keys and independent recovery records
+
+| Operation | Table and uniqueness | Readback |
+|---|---|---|
+| Submission snapshot | td_auditlog primary ID equals the new request ID for version 1 | One row containing the policy decision and amount |
+| Approval claim | td_auditlog primary ID from request, version and approval-claim | One row before the native action |
+| Manager history | td_approvalrecord primary ID from request, version and manager-history | One Manager history after approval |
+| Finance history | Separate finance-history operation | Candidate key defined. This low route never entered Finance. |
+| Notification | td_auditlog primary ID from request, version and notification | One pending intent and a separate deferral event |
+
+These are primary key constraints. There is no newly provisioned alternate key. A resubmission needs a new version-specific snapshot key. Never recycle the first key. Use operationId in scripts/qa-operation-key.mjs to derive the other identifiers. Compare server IDs to the computed values in protected storage.
+
+The rehearsal uses seven fresh audit IDs with one test correlation. The first holds state, failures and nextRetry. Six immutable event rows record interruption, recovery, three failed attempts and the final stop. No test write targets the real queue, the request or its approval history. The browser validates WhoAmI, parent identity, Approved state and version before enabling operations. Organization ownership still prevents treating this application check as record-level authorization.
+
+## Isolated ownership pilot
+
+Run python -B scripts/build-qa-security.py with a new private output directory. Inspect the generated seven entities, relationships and four role files. Check for collisions in the destination and select the intended Developer profile before importing. Keep the pilot disconnected from the live tables.
+
+```powershell
+pac solution pack --folder $pilot --zipfile $privateZip --packagetype Unmanaged
+pac solution import --path $privateZip
+pac solution export --name TravelDeskQASecurityPilot --path $readback
+pac solution unpack --zipfile $readback --folder $inspect
+```
+
+The exported pilot has user or team ownership for employees, requests, expenses, approvals and audit events. Departments and policies remain organization-owned. All 33 requested privileges on pilot tables matched. The service ignored the unmanaged inheritance flag. Each exported role additionally had Global privileges for CreateSharePointData, ReadSharePointData, ReadSharePointDocument and WriteSharePointData. Both user and team assignment queries returned no rows. Hold assignments until the administrator has reviewed these extra privileges, file permissions and cumulative grants. These privileges alone do not establish access to a file.
+
+In Power Platform admin center → Manage → Environments → select the test environment → Settings → Users + permissions, inspect Users, Teams and Security roles. Use four separately licensed test accounts without inherited administrator access. Record effective rights after each role assignment. In a dedicated multi-user sandbox, use an owner team for immutable decisions and restricted audit rows. Give a manager time-limited read access to the assigned case and its children. Grant Finance the same scope only when routed. Revoke case shares when the stage closes. Restrict direct edits to draft data by server-side validation of status and owner changes. Enforce approval through the authorized service. Mirror grants and revocations in the document library. Verify denied direct record and file URLs with an unrelated employee before any migration. The original organization-owned tables remain unchanged.

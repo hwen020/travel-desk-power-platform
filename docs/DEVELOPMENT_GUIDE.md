@@ -30,13 +30,10 @@ flows and the private QA site. The formal app and flows have separate scope.
   reviewed deployment.
 - `complete-policy-qa.mjs` checks the saved request, caller mapping, active
   effective policy, budget and amount constraints, and rechecks version and
-  modified time before creating a snapshot. The new trim/length and negative
-  aggregate guards are source-only. The existing snapshot acts as a durable
+  modified time before creating a snapshot. The scoped service now rechecks the department budget and draft version. The existing snapshot acts as a durable
   submission claim. Do not delete it to recover a partial submission.
 - `scope-low-qa-approval.mjs` now creates a deterministic approval claim before
-  updating the run ID, with distinct deterministic stage-history IDs. The
-  existing exact held trigger stays disabled until reviewed. These changes are
-  local candidates and have not been imported.
+  updating the run ID, with distinct deterministic stage-history IDs. The QA deployment matched one new request and version. Readback confirmed the derived Manager history ID.
 
 ## Recovery and rollout
 
@@ -49,8 +46,7 @@ worker and CAS state update now have local reference implementations in
 `qa-notification-worker.mjs` and `dataverse-conditional.mjs`. The generated
 approval candidate persists a unique outbox intent; the generated manual
 reconciliation entry (`build-qa-recovery-flow.mjs`) returns authorized durable
-record evidence without side effects. Connection binding, actual worker
-deployment and automatic retry scheduling are Planned. Never replay
+record evidence without side effects. The manual fault rehearsal ran against Dataverse. Unattended scheduling and mailbox delivery remain open. Never replay
 completed A/B/C or low-amount records to test these changes.
 
 Before deployment, export the existing QA Solution, review the scoped candidate,
@@ -78,7 +74,7 @@ require a separate server-side ownership migration before multi-user release.
 
 ## Evidence awaiting publication
 
-Protected originals cannot currently be read by the ordinary workspace sandbox.
+The following historical evidence queue predates the reviewed crops. Keep any missing originals marked unavailable.
 The following exact capture folders are indexed for later access, redaction and
 annotation. Use screenshots only for the operation recorded by the capture.
 
@@ -158,3 +154,77 @@ The window clipped the amount. The crop documents only the 501 rows. The Player 
 ## Desktop report repair
 
 Desktop rejected the report without themeCollection. Supply an empty collection, omit the unused null connection and keep CSV source column names unquoted. After refresh the chart repeated the grand total every month. Check the four business relationships in Model view. Restore the active many-to-one StartDate to Date relationship and apply the monthly measure in TravelRequest.tmdl. Refresh, compare January 2024 against USD 64,935.28 in Executive Overview, and verify all grouped outputs before saving the private copy. See [reconciliation](../src/power-bi/DATA_DICTIONARY.md#desktop-checkpoint).
+
+## Reproducing the submission guard and recovery tests
+
+### Scope and deployment
+
+1. In Power Apps → Solutions open the isolated QA policy solution. Record the version, exact environment, current invoker and active state. Export the unmanaged rollback package. In Power Automate confirm the run-only connection is provided by the caller. Keep the formal app and workflows untouched.
+2. Provision six new synthetic Draft v0 records with distinct random request IDs and a dedicated employee department. Use the private manifest field ids with keys ZERO, END, MAP, CAP, RACE and CLAIM. The values respectively represent zero amount, dates outside the policy, missing department, USD 5,001, USD 99 and USD 91. Require a zero-collision query, verify each lookup and check for zero history before deployment. The valid submission needs an authorized native approval recipient.
+3. From the protected working directory use the repository tooling below. Keep output files in a private directory. Never distribute an exported workflow, the native resource bundle or the manifest.
+
+```powershell
+python -B scripts/build-qa-submit.py $guard12 $scope $candidate
+pac solution import --path $candidate --activate-plugins --async --max-async-wait-time 8
+pac solution export --name TravelDeskQAPolicyRuntime --path $readback
+pac solution unpack --zipfile $readback --folder $review
+```
+
+The example starts from the archived 1.0.0.12 scaffold. Do not import it over a newer version. Generate a fresh increment after comparing the current export. Check all request and submit expressions for the exact allowlist, both expense branches for equality and the connection for impersonation.source = invoker. The first deployment returned a generic failure on zero. Version 1.0.0.14 returns the negative decision only when validation succeeded and passed is false. Only Mark_submitted success can return submitted = true.
+
+4. Generate the linked workflow with scripts/scope-low-qa-approval.mjs from a private, authorized version-one scaffold. Inspect the held filter before activation. Restrict the released trigger to the new exact GUID and name, Pending Manager and version 1. Disable native email and reassignment in the QA copy. Require one approved recipient, a matching submission snapshot and run concurrency of one. The claim runs before Update_a_row. Manager and Finance history use distinct keys. After export compare the complete definition against the reviewed candidate.
+5. Follow the [actual test sequence](TESTING_ACCEPTANCE_GUIDE.md#formal-submission-and-concurrency). The 30-second delay exists only for the isolated RACE fixture. Record the QA budget before changing it, inspect the intervening revision and restore only if the value is still the test write. Keep all real decision IDs private.
+
+### Dataverse recovery web resource
+
+Under Solutions create a separate unmanaged QA solution with an HTML web resource. The private input to scripts/assemble-qa-recovery.py contains user, organization, request, number, intent, test and events. Use the actual authorized IDs and the linked notification key. Allocate seven new GUIDs for test and six events. Keep the generated files outside Git. The Python builder loads the conditional transport, retry policy and worker, checks the JavaScript syntax with Node and writes recovery.html.
+
+The solution root for type 61 must use the resource schemaName. Using only an ID failed at import. The XML declaration uses utf-8. Open the resource in the signed-in Dataverse environment. WhoAmI, approved parent version, exact test request and linked intent must match before buttons appear. The resource writes only the new audit keys. No mail transport is configured.
+
+```javascript
+const etag = entry['@odata.etag']
+const result = await transport.updateObserved('td_auditlogs', test, etag, {
+  td_newvalue: JSON.stringify({ state: 'unknown', failures: 0 })
+})
+if (result !== 'UPDATED') throw new Error('Reconcile the existing claim')
+```
+
+Select initialize once. A duplicate conditional create and competing stale worker should both return 412. Resume only after confirming the injected interruption preceded dispatch. Select attempt, observe the persisted nextRetry and check that an early retry is refused. After the 60-second and 120-second waits invoke the next attempts. Select verify. Require three failures, no fourth dispatch, and unchanged live notification content and ETag. The solution readback matched the locally reconstructed resource.
+
+### Eight-screen Studio workflow
+
+The initial isolated solution import used the older Experimental format. The cloud accepted the component but Player failed to publish it. A second import with a modified resource cache returned ErrOpeningDocument_UnknownError. The working editor path preserved the complete native resource file and used the current page sources. Use a private directory, Python with PyYAML, and the updated policy collection name td_travelpolicys.
+
+```powershell
+python -B scripts/build-qa-pages.py $freshStage
+pac canvas pack --layout Experimental --sources "$freshStage/app" --msapp $packedEight
+pac canvas unpack --msapp $workingQA --layout SourceCode --sources $native
+python -B scripts/modernize-qa-pages.py $packedEight $nativeResource $modern
+pac canvas pack --layout SourceCode --sources $modern --msapp $studioInput
+```
+
+Open [Apps → Import app → From file](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/export-import-single-app) in the same Developer environment. Select the local candidate. Inspect all eight names in Tree view. Add Approval Records and Audit Logs using Data → Add data → Tables in the current environment. Keep the existing five native data sources. In App checker → Formulas inspect the first error by property. On ExpenseItems the gallery's Self.Selected caused 22 cascading errors. The repaired formula cleared all 22 in Studio.
+
+```powerfx
+Set(varEditingExpense,ThisItem);
+Reset(txtExpenseDescription);
+Reset(txtExpenseAmount);
+Reset(dpExpenseDate);
+Reset(txtReceiptReference)
+```
+
+Save only to the isolated target. A read-only notice followed the first Save as. The independent Travel Desk Business QA app appeared in the cloud inventory after a delay. The separate Pages QA solution still held the older version. Verify the correct target with the commands below.
+
+```powershell
+pac canvas list
+pac canvas download --name "Travel Desk Business QA" --file-name $privateDownload
+python -B scripts/verify-qa-pages.py $privateDownload
+```
+
+The downloaded standalone app passed this check. Dataverse canvasapp lookup by display name did not return a solution component. Keep the standalone document and the failed solution package separate. Review accessibility and performance separately. The standalone eight-page Player and 390 px run are still open.
+
+### CI and rollback
+
+Run the exact test commands in .github/workflows/validate.yml on each increment. Also pack the isolated candidate, inspect root components, compare readback and verify the runtime. Stage only reviewed source, tests, guides and annotated evidence. Check both Git identities, the staged diff and public artifact boundary. Push only the authorized SHA and match the Actions head SHA. A successful source job gives no runtime assurance.
+
+For rollback stop new QA entry, preserve running IDs and export the current package. Restore a known good app version from Apps → Details → Versions and publish only after checking its identity. For an unmanaged workflow repackage the previous scoped definition with an appropriate new version. Validate caller permissions, exact trigger and queue state before enabling. Do not replay an approval or delete a durable claim to force a retry. No production rollback was necessary.

@@ -3,7 +3,7 @@
   "EntityName": "Travel Policies",
   "InstanceUrl": "https://example.invalid/",
   "LocalReferenceDSJson": {
-    "entitySetName": "td_travelpolicies",
+    "entitySetName": "td_travelpolicys",
     "logicalName": "td_travelpolicy"
   },
   "state": "Configured"

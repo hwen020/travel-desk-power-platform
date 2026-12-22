@@ -47,7 +47,7 @@ const dataSources = {
     td_category: "Expense Category", td_amount: "Amount", td_expensedate: "Expense Date",
     td_receiptreference: "Receipt Reference", td_sharepointitemid: "SharePoint Item ID"
   }],
-  "Travel Policies": ["td_travelpolicy", "td_travelpolicies", {
+  "Travel Policies": ["td_travelpolicy", "td_travelpolicys", {
     td_travelpolicyid: "Travel Policy", td_name: "Policy Name", td_singleapprovalthreshold: "Single Approval Threshold",
     td_requestcap: "Request Cap", td_dailyhotelcap: "Daily Hotel Cap", td_active: "Active", td_departmentid: "Department", td_effectivefrom: "Effective From", td_effectiveuntil: "Effective Until"
   }],

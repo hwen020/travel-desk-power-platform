@@ -49,3 +49,15 @@ test('request and policy lookup bindings agree with the Dataverse model', () => 
   assert.match(screens.NewTravelRequest, /IsBlank\('Effective Until'\).*'Effective Until'>=dtEnd.SelectedDate/)
   assert.match(screens.NewTravelRequest, /\.Draft,'Submission Version':0/)
 })
+
+test('policy binding uses the Dataverse entity set observed in the native QA app', () => {
+  const source = JSON.parse(read('DataSources/Travel Policies.json'))[0]
+  const table = JSON.parse(read('pkgs/TableDefinitions/Travel Policies.json'))
+  assert.equal(source.EntitySetName, 'td_travelpolicys')
+  assert.equal(table.LocalReferenceDSJson.entitySetName, source.EntitySetName)
+})
+
+test('the expense gallery reads the current row inside its OnSelect scope', () => {
+  assert.match(screens.ExpenseItems, /Set\(varEditingExpense,ThisItem\)/)
+  assert.doesNotMatch(screens.ExpenseItems, /Self\.Selected/)
+})

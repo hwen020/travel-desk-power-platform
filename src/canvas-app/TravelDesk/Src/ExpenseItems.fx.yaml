@@ -51,7 +51,7 @@ ExpenseItems As screen:
     "galExpenseItemsItems As gallery.'BrowseLayout_Vertical_TwoTextVariant_ver5.0'":
         Height: =Max(100, App.Height-418)
         Items: =If(IsBlank(varExpenseRequest),Filter('Expense Items','Expense Item'=GUID("00000000-0000-0000-0000-000000000000")),Filter('Expense Items','Travel Request'.'Travel Request'=varExpenseRequest.'Travel Request'))
-        OnSelect: =Set(varEditingExpense,Self.Selected);Reset(txtExpenseDescription);Reset(txtExpenseAmount);Reset(dpExpenseDate);Reset(txtReceiptReference)
+        OnSelect: =Set(varEditingExpense,ThisItem);Reset(txtExpenseDescription);Reset(txtExpenseAmount);Reset(dpExpenseDate);Reset(txtReceiptReference)
         Layout: =Layout.Vertical
         TemplateSize: =100
         Width: =App.Width-40
