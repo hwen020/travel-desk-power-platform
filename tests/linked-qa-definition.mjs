@@ -1,5 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { completeLinkedQa } from '../scripts/complete-linked-qa.mjs'
 
 const id = '00000000-0000-0000-0000-000000000001'
@@ -90,4 +95,59 @@ test('retargets every record operation to one separate QA request', () => {
   assert.ok(!serialized.includes(name))
   assert.match(serialized, /td_submissionversion eq 1 and td_submissionversion eq 0/)
   assert.match(serialized, /TD-QA-REJECTION - Finance approval/)
+})
+
+test('accepts a generated employee request number without widening the exact filter', () => {
+  const target = { recordId: '00000000-0000-0000-0000-000000000003', requestNumber: 'TD-QA-EMP-a1b2c3d4e5f6' }
+  const result = completeLinkedQa(baseline(), { target })
+  const actual = result.properties.definition.triggers.changed.inputs.parameters['subscriptionRequest/filterexpression']
+  assert.equal(actual, `td_travelrequestid eq ${target.recordId} and td_name eq '${target.requestNumber}' and td_status eq 795710001 and td_submissionversion eq 1 and td_submissionversion eq 0`)
+  assert.throws(() => completeLinkedQa(baseline(), { target: { ...target, requestNumber: "TD-QA-EMP-' or true" } }))
+})
+
+test('version two isolates the original approval and binds a distinct policy snapshot', () => {
+  const original = completeLinkedQa(baseline())
+  original.properties.definition.triggers.changed.inputs.parameters['subscriptionRequest/filterexpression'] =
+    filter.replace(' and td_submissionversion eq 0', '')
+  const target = '00000000-0000-0000-0000-000000000002'
+  const claim = '00000000-0000-0000-0000-000000000003'
+  const number = 'TD-QA-EMP-abcdef0123456789'
+  const directory = mkdtempSync(join(tmpdir(), 'travel-approval-test-'))
+  const input = join(directory, 'input.json')
+  const output = join(directory, 'output.json')
+  try {
+    writeFileSync(input, JSON.stringify(original))
+    execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/scope-low-qa-approval.mjs', import.meta.url)),
+      input, output, target, number, '2', claim])
+    const definition = JSON.parse(readFileSync(output, 'utf8')).properties.definition
+    assert.equal(definition.triggers.changed.inputs.parameters['subscriptionRequest/filterexpression'],
+      `td_travelrequestid eq ${target} and td_name eq '${number}' and td_status eq 795710001 and td_submissionversion eq 2 and td_submissionversion eq 0`)
+    assert.match(definition.actions.Read_snapshot.inputs.parameters.$filter, new RegExp(`td_auditlogid eq ${claim} and _td_travelrequestid_value eq ${target}`))
+    const guard = definition.actions.Condition
+    assert.match(guard.expression.equals[0], /td_submissionversion'\],2\)/)
+    assert.match(guard.expression.equals[0], /\?\['v'\],1\)/)
+    const manager = guard.actions.QA_process.actions.Manager_verified
+    const processActions = guard.actions.QA_process.actions
+    assert.equal(processActions.Claim_approval.inputs.host.operationId, 'CreateRecord')
+    assert.ok(processActions.Claim_approval.inputs.parameters['item/td_auditlogid'])
+    assert.deepEqual(processActions.Update_a_row.runAfter, { Claim_approval: ['Succeeded'] })
+    const historyKeys = flatten(definition).filter(a => a.inputs.parameters.entityName === 'td_approvalrecords')
+      .map(a => a.inputs.parameters['item/td_approvalrecordid'])
+    assert.equal(new Set(historyKeys).size, 2)
+    assert.ok(historyKeys.every(Boolean))
+    const outbox = flatten(definition).filter(a => a.inputs.parameters['item/td_action'] === 'QA_NOTIFICATION_QUEUE')
+    assert.equal(outbox.length, 4)
+    assert.equal(new Set(outbox.map(a => a.inputs.parameters['item/td_auditlogid'])).size, 1)
+    assert.ok(outbox.every(a => a.inputs.retryPolicy.type === 'none'))
+    assert.match(manager.expression.equals[0], /td_submissionversion'\],2\)/)
+    const finance = manager.actions.Manager_decision.actions.Finance_required.actions.Finance_verified
+    assert.match(finance.expression.equals[0], /td_submissionversion'\],2\)/)
+    assert.ok(flatten(definition).filter(a => a.inputs.parameters.entityName === 'td_approvalrecords')
+      .every(a => a.inputs.parameters['item/td_name'].includes('-V2-')))
+  } finally {
+    for (const file of [input, output]) {
+      try { unlinkSync(file) } catch (error) { if (error.code !== 'ENOENT') throw error }
+    }
+    rmdirSync(directory)
+  }
 })

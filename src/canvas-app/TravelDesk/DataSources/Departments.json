@@ -1,0 +1,19 @@
+[
+  {
+    "CdsFCBContext": "{\"FileType\":true,\"ImageExternalStorage\":true}",
+    "EntitySetName": "td_departments",
+    "IsHidden": false,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "LogicalName": "td_department",
+    "MaxGetRowsCount": 500,
+    "Name": "Departments",
+    "NativeCDSDataSourceInfoNameMapping": {
+      "td_departmentid": "Department",
+      "td_name": "Department Name",
+      "td_annualbudget": "Annual Travel Budget"
+    },
+    "PreferredName": "Departments",
+    "Type": "NativeCDSDataSourceInfo"
+  }
+]

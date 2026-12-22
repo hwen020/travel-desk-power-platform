@@ -1,6 +1,7 @@
 ExpenseItems As screen:
     Fill: =RGBA(245, 248, 252, 1)
     LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+    OnVisible: =Set(varEditingExpense,Blank());Reset(txtExpenseDescription);Reset(txtExpenseAmount);Reset(dpExpenseDate);Reset(txtReceiptReference);Refresh('Expense Items')
 
     lblHeaderExpenseItems As label:
         Align: =Align.Left
@@ -9,8 +10,9 @@ ExpenseItems As screen:
         Font: =Font.'Segoe UI'
         FontWeight: =FontWeight.Bold
         Height: =72
-        Size: =24
-        Text: ="Travel Desk — Expense Items"
+        PaddingRight: =124
+        Size: =If(App.Width<640,14,22)
+        Text: =If(App.Width<640,"Expense Items","Travel Desk — Expense Items")
         Width: =App.Width
         X: =0
         Y: =0
@@ -30,16 +32,26 @@ ExpenseItems As screen:
     lblExpenseItemsTitle As label:
         FontWeight: =FontWeight.Semibold
         Height: =50
-        Size: =20
-        Text: ="Expense Items"
-        Width: =App.Width-40
+        Size: =14
+        Text: =If(IsBlank(varExpenseRequest),"Select a request from Request History","Expenses • " & varExpenseRequest.'Request Number')
+        Width: =App.Width-195
         X: =20
         Y: =82
         ZIndex: =3
 
+    lblExpenseTotal As label:
+        Align: =Align.Right
+        Height: =50
+        Text: =If(IsBlank(varExpenseRequest),"","Total unavailable")
+        Width: =155
+        X: =App.Width-Self.Width-20
+        Y: =82
+        ZIndex: =11
+
     "galExpenseItemsItems As gallery.'BrowseLayout_Vertical_TwoTextVariant_ver5.0'":
-        Height: =App.Height-150
-        Items: =Expense Items
+        Height: =Max(100, App.Height-418)
+        Items: =If(IsBlank(varExpenseRequest),Filter('Expense Items','Expense Item'=GUID("00000000-0000-0000-0000-000000000000")),Filter('Expense Items','Travel Request'.'Travel Request'=varExpenseRequest.'Travel Request'))
+        OnSelect: =Set(varEditingExpense,Self.Selected);Reset(txtExpenseDescription);Reset(txtExpenseAmount);Reset(dpExpenseDate);Reset(txtReceiptReference)
         Layout: =Layout.Vertical
         TemplateSize: =100
         Width: =App.Width-40
@@ -49,6 +61,7 @@ ExpenseItems As screen:
 
         lblExpenseItemsItem As label:
             Height: =40
+            OnSelect: =Select(Parent)
             Text: =ThisItem.'Expense Description'
             Width: =Parent.TemplateWidth-40
             X: =20
@@ -58,15 +71,61 @@ ExpenseItems As screen:
         lblExpenseItemsStatus As label:
             Color: =RGBA(96,94,92,1)
             Height: =32
-            Text: ="$" & Text(ThisItem.Amount)
+            OnSelect: =Select(Parent)
+            Text: =Text(ThisItem.'Expense Date',DateTimeFormat.ShortDate) & " • " & Text(ThisItem.Amount,"$0.00")
             Width: =Parent.TemplateWidth-40
             X: =20
             Y: =50
             ZIndex: =2
 
-    btnExpense As button:
-        OnSelect: =Patch('Expense Items',Defaults('Expense Items'),{'Expense Description':"New fictional receipt",'Expense Date':Today(),Amount:25.00})
-        Text: ="Add Test Expense"
-        X: =App.Width-Self.Width-20
-        Y: =App.Height-Self.Height-20
+    txtExpenseDescription As text:
+        AccessibleLabel: ="Expense description"
+        Default: =Coalesce(varEditingExpense.'Expense Description',"")
+        HintText: ="Expense description"
+        Width: =App.Width-40
+        X: =20
+        Y: =galExpenseItemsItems.Y+galExpenseItemsItems.Height+8
         ZIndex: =5
+
+    txtExpenseAmount As text:
+        AccessibleLabel: ="Expense amount"
+        Default: =If(IsBlank(varEditingExpense),"",Text(varEditingExpense.Amount))
+        HintText: ="Expense amount"
+        Width: =(App.Width-52)/2
+        X: =20
+        Y: =txtExpenseDescription.Y+48
+        ZIndex: =6
+
+    dpExpenseDate As datePicker:
+        AccessibleLabel: ="Expense date"
+        DefaultDate: =Coalesce(varEditingExpense.'Expense Date',Today())
+        Width: =txtExpenseAmount.Width
+        X: =txtExpenseAmount.X+txtExpenseAmount.Width+12
+        Y: =txtExpenseAmount.Y
+        ZIndex: =7
+
+    txtReceiptReference As text:
+        AccessibleLabel: ="Receipt reference"
+        Default: =Coalesce(varEditingExpense.'Receipt Reference',"")
+        HintText: ="Receipt reference (optional)"
+        Width: =App.Width-40
+        X: =20
+        Y: =txtExpenseAmount.Y+48
+        ZIndex: =8
+
+    btnExpense As button:
+        DisplayMode: =If(!IsBlank(varCurrentEmployee) And varExpenseRequest.Employee.Employee=varCurrentEmployee.Employee And varExpenseRequest.'Request Status'='Request Status (Travel Requests)'.Draft And varExpenseRequest.'Submission Version'=0,DisplayMode.Edit,DisplayMode.Disabled)
+        OnSelect: =With({amount:IfError(Value(txtExpenseAmount.Text),Blank()),description:Trim(txtExpenseDescription.Text)},If(IsBlank(varExpenseRequest) Or IsBlank(description) Or Len(description)>200 Or Len(txtReceiptReference.Text)>200 Or Round(amount,2)<>amount Or IsBlank(amount) Or amount<=0 Or IsBlank(dpExpenseDate.SelectedDate),Notify("Select a request and enter a description, positive amount and expense date.",NotificationType.Error),Refresh('Travel Requests');If(IsBlank(LookUp('Travel Requests','Travel Request'=varExpenseRequest.'Travel Request' And Employee.Employee=varCurrentEmployee.Employee And 'Request Status'='Request Status (Travel Requests)'.Draft And 'Submission Version'=0)) Or (!IsBlank(varEditingExpense) And varEditingExpense.'Travel Request'.'Travel Request'<>varExpenseRequest.'Travel Request'),Notify("Reload your own editable draft.",NotificationType.Error),IfError(Patch('Expense Items',If(IsBlank(varEditingExpense),Defaults('Expense Items'),varEditingExpense),{'Travel Request':varExpenseRequest,'Expense Description':description,Amount:amount,'Expense Date':dpExpenseDate.SelectedDate,'Receipt Reference':Trim(txtReceiptReference.Text)}),Notify("The expense could not be saved.",NotificationType.Error);Blank(),Notify("Expense saved.",NotificationType.Success);Refresh('Expense Items');Select(btnNewExpense);Blank()))))
+        Text: =If(IsBlank(varEditingExpense),"Add expense","Save expense")
+        Width: =txtExpenseAmount.Width
+        X: =20
+        Y: =txtReceiptReference.Y+48
+        ZIndex: =9
+
+    btnNewExpense As button:
+        OnSelect: =Set(varEditingExpense,Blank());Reset(txtExpenseDescription);Reset(txtExpenseAmount);Reset(dpExpenseDate);Reset(txtReceiptReference)
+        Text: ="New expense"
+        Width: =txtExpenseAmount.Width
+        X: =dpExpenseDate.X
+        Y: =btnExpense.Y
+        ZIndex: =10

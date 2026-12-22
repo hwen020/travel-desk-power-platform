@@ -6,28 +6,30 @@ An independently versioned enterprise travel and expense approval solution inspi
 
 Travel Desk is a source-controlled Microsoft Power Platform solution for employee travel requests, expense evidence, manager and finance approval, policy administration, Dataverse audit history, Microsoft 365 notifications, SharePoint evidence storage, and Power BI operational analytics. The repository includes PAC-packable solution source, cloud-flow definitions, Power Fx formulas, security roles, synthetic data, responsive screen specifications, Power BI Project (`.pbip`) sources, deployment automation, and reproducible acceptance checks.
 
-**Resume-ready result:** Designed a Dataverse-backed Power Platform travel workflow with role-based access, policy-threshold routing, multi-stage approvals, idempotency, audit logging, failure handling, Outlook/SharePoint integration points, and an operational Power BI semantic model; packaged source-managed artifacts with PAC CLI and CI validation.
+**Resume-ready result:** Designed a Dataverse-backed Power Platform travel workflow with role-based access, policy-threshold routing, multi-stage approvals, idempotency, audit logging, failure handling, Outlook/SharePoint integration points, and a Power BI semantic model; packaged source-managed artifacts with PAC CLI and CI validation.
 
 ## Honest delivery status
+
+Isolated QA verified two-stage approval, Manager and Finance rejection, low-amount approval, return and resubmission, and a stale replay. Both stages used one approved test identity. The published QA app also verified two caller-connected totals and a SharePoint receipt link. See the [latest QA matrix](docs/QA_RESULTS.md) and [annotated results](docs/DEVELOPMENT_GUIDE.md#successful-repair-after-activation).
 
 | Capability | Status | Evidence |
 | --- | --- | --- |
 | PAC solution source and package | `VERIFIED` | Source and live exports under release assets |
 | Dataverse model, relationships, choices, security roles | `VERIFIED` | Imported/published and re-exported from the Developer environment |
-| Cloud-flow definitions | `COMPLETED` import / `BLOCKED` execution | Two Draft flows; Approvals connected, Dataverse/Outlook reconnect, SharePoint not authorized |
-| Canvas Power Fx and responsive screen inventory | `COMPLETED` package/import / `BLOCKED_BY_LICENSE` runtime | Live Canvas component is Ready/Published/downloadable; Player blocks before app load |
-| SharePoint and Outlook connection references | `COMPLETED` source / `BLOCKED` binding | Solution customizations, flow definitions, and live connection status |
-| Power BI Project sources and DAX measures | `COMPLETED` source / `BLOCKED` Dataverse refresh | `src/power-bi` |
+| Cloud flows | QA verified in part | Original flows remain off. QA approval and total paths ran. Concurrent submission and recovery remain open. |
+| Canvas | Eight pages packed locally | The published three-screen QA app passed selected Player tests. Full migration and phone runtime remain open. |
+| SharePoint and Outlook | Partial | QA library upload and link verified. In-app upload and Outlook delivery remain open. |
+| Power BI Project sources and DAX measures | Desktop CSV refresh verified | `src/power-bi` |
 | Local structural and policy/routing acceptance tests | `VERIFIED` | `artifacts/acceptance-results.json` |
 | Solution import, data migration, backups, source package | `VERIFIED` | Live managed/unmanaged exports, Canvas download, 16-record data re-export |
-| App run, App Checker, flow run, cross-user RBAC | `BLOCKED_BY_LICENSE / AUTHORIZATION` | No Power Apps AppPass entitlement; no second test account |
-| GitHub release and production/public demo | `PARTIALLY_COMPLETED` | Requires repository push; public Microsoft access is intentionally not enabled for security/licensing reasons |
+| Security | Blocked | Four independent identities and row-level authorization are unavailable. |
+| GitHub | New release held | Existing public repository reviewed. See [release scope](docs/QA_RESULTS.md#release-scope). |
 
-No UI mock is represented as a real Power App, and no local simulation is reported as a live Power Platform test. The real Canvas app is platform-imported, but the account's Player license gate is a separate, accurately reported blocker.
+The formal application retains its historical license blocker. QA results are scoped to the isolated app.
 
 ## Architecture
 
-Canvas App → Dataverse tables/security → Power Automate approvals → Outlook/SharePoint → Power BI DirectQuery. See [docs/architecture.svg](docs/architecture.svg) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Canvas App → Dataverse tables/security → Power Automate approvals → Outlook/SharePoint → Power BI (separate CSV import model). See [docs/architecture.svg](docs/architecture.svg) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Solution contents
 
@@ -69,7 +71,7 @@ The scripts regenerate source and create the importable unmanaged solution artif
 
 5. Bind each connection reference, replace the fictional environment-variable values, assign the four security roles, and turn on flows only after review.
 6. Import or recreate the Canvas app from the versioned Power Fx/screen source, then `pac canvas unpack` it into `src/canvas-app` after authenticated save.
-7. Open the PBIP project in Power BI Desktop and bind it to the developer-environment Dataverse endpoint.
+7. Run `node scripts/prepare-powerbi.mjs`, then open the generated PBIP in Desktop and refresh its five CSV tables.
 
 Full steps and post-deployment checks: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 

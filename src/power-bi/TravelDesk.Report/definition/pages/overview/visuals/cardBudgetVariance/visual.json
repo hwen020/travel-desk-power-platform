@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.6.0/schema.json",
+  "name": "cardBudgetVariance",
+  "position": {
+    "x": 245,
+    "y": 20,
+    "z": 2,
+    "height": 110,
+    "width": 210,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "TravelRequest"
+                    }
+                  },
+                  "Property": "Budget vs Actual"
+                }
+              },
+              "queryRef": "TravelRequest.Budget vs Actual",
+              "nativeQueryRef": "Budget vs Actual"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

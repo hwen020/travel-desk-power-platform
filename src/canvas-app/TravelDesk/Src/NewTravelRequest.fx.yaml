@@ -9,8 +9,9 @@ NewTravelRequest As screen:
         Font: =Font.'Segoe UI'
         FontWeight: =FontWeight.Bold
         Height: =72
-        Size: =24
-        Text: ="Travel Desk — New Travel Request"
+        PaddingRight: =124
+        Size: =If(App.Width<640,14,22)
+        Text: =If(App.Width<640,"New Travel Request","Travel Desk — New Travel Request")
         Width: =App.Width
         X: =0
         Y: =0
@@ -59,14 +60,14 @@ NewTravelRequest As screen:
 
     dtEnd As datePicker:
         Width: =280
-        X: =320
-        Y: =350
+        X: =If(App.Width<640,20,320)
+        Y: =If(App.Width<640,408,350)
         ZIndex: =7
 
     btnSubmit As button:
-        OnSelect: =With({amount:IfError(Value(txtAmount.Text),Blank())},If(IsBlank(txtDestination.Text) Or IsBlank(txtPurpose.Text) Or IsBlank(amount) Or amount<=0 Or IsBlank(dtStart.SelectedDate) Or IsBlank(dtEnd.SelectedDate) Or dtStart.SelectedDate>dtEnd.SelectedDate,Notify("Complete the request. Amount must be positive and dates must be valid.",NotificationType.Error),Set(varPolicy,First(Filter('Travel Policies',Active=true)));If(IsBlank(varCurrentEmployee) Or IsBlank(varCurrentEmployee.Department),Notify("The signed-in employee and department must be configured.",NotificationType.Error),IsBlank(varPolicy) Or IsBlank(varPolicy.'Request Cap'),Notify("No active travel policy is configured.",NotificationType.Error),amount>varPolicy.'Request Cap',Notify("Request exceeds policy cap.",NotificationType.Error),Set(varNewRequest,IfError(Patch('Travel Requests',Defaults('Travel Requests'),{'Request Number':"TD-"&Text(Now(),"yyyymmdd-hhmmss"),Employee:varCurrentEmployee,Department:varCurrentEmployee.Department,Destination:txtDestination.Text,'Business Purpose':txtPurpose.Text,'Start Date':dtStart.SelectedDate,'End Date':dtEnd.SelectedDate,'Estimated Amount':amount,'Request Status':'Request Status (Travel Requests)'.'Pending Manager','Submission Version':1,'Idempotency Key':Text(GUID()),'Submitted On':Now()}),Notify("The request could not be saved.",NotificationType.Error);Blank()));If(!IsBlank(varNewRequest),Notify("Request submitted.",NotificationType.Success);Navigate(RequestHistory,ScreenTransition.Fade)))))
-        Text: ="Submit Request"
+        OnSelect: =With({amount:IfError(Value(txtAmount.Text),Blank())},If(IsBlank(Trim(txtDestination.Text)) Or IsBlank(Trim(txtPurpose.Text)) Or Len(txtDestination.Text)>150 Or Len(txtPurpose.Text)>500 Or IsBlank(amount) Or amount<=0 Or Round(amount,2)<>amount Or IsBlank(dtStart.SelectedDate) Or IsBlank(dtEnd.SelectedDate) Or dtStart.SelectedDate>dtEnd.SelectedDate,Notify("Complete the request. Amount must be positive and dates must be valid.",NotificationType.Error),Set(varPolicy,LookUp('Travel Policies',Active=true And Department.Department=varCurrentEmployee.Department.Department And 'Effective From'<=dtStart.SelectedDate And (IsBlank('Effective Until') Or 'Effective Until'>=dtEnd.SelectedDate)));If(IsBlank(varCurrentEmployee) Or IsBlank(varCurrentEmployee.Department),Notify("The signed-in employee and department must be configured.",NotificationType.Error),IsBlank(varPolicy) Or IsBlank(varPolicy.'Request Cap'),Notify("No active travel policy is configured.",NotificationType.Error),amount>varPolicy.'Request Cap',Notify("Request exceeds policy cap.",NotificationType.Error),Set(varNewRequest,IfError(Patch('Travel Requests',Defaults('Travel Requests'),{'Request Number':"TD-"&Left(Substitute(Text(GUID()),"-",""),24),Employee:varCurrentEmployee,Department:varCurrentEmployee.Department,Destination:Trim(txtDestination.Text),'Business Purpose':Trim(txtPurpose.Text),'Start Date':dtStart.SelectedDate,'End Date':dtEnd.SelectedDate,'Estimated Amount':amount,'Request Status':'Request Status (Travel Requests)'.Draft,'Submission Version':0}),Notify("The request could not be saved.",NotificationType.Error);Blank()));If(!IsBlank(varNewRequest),Notify("Draft saved. Submit through the validated approval service.",NotificationType.Success);Navigate(RequestHistory,ScreenTransition.Fade)))))
+        Text: ="Save Draft"
         Width: =240
         X: =20
-        Y: =440
+        Y: =dtEnd.Y+62
         ZIndex: =8

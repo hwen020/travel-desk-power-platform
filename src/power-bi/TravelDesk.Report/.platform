@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Travel Desk"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2e7865df-f3b2-46d6-a7e5-461ad772a3d9"
+  }
+}

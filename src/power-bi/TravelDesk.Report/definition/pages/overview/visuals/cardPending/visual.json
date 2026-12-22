@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.6.0/schema.json",
+  "name": "cardPending",
+  "position": {
+    "x": 695,
+    "y": 20,
+    "z": 4,
+    "height": 110,
+    "width": 170,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "TravelRequest"
+                    }
+                  },
+                  "Property": "Pending Requests"
+                }
+              },
+              "queryRef": "TravelRequest.Pending Requests",
+              "nativeQueryRef": "Pending Requests"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

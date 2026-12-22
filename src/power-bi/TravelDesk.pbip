@@ -1,4 +1,13 @@
-version: 1.0
-artifacts:
-  - report: TravelDesk.Report
-  - semanticModel: TravelDesk.SemanticModel
+{
+  "version": "1.0",
+  "artifacts": [
+    {
+      "report": {
+        "path": "TravelDesk.Report"
+      }
+    }
+  ],
+  "settings": {
+    "enableAutoRecovery": true
+  }
+}

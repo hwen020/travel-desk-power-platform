@@ -1,0 +1,51 @@
+table 'Date'
+	lineageTag: 59c21369-7880-41cf-8073-17573339609b
+
+
+	column 'Date'
+		dataType: dateTime
+		lineageTag: 18a992c5-b06b-4db2-b8e5-dae422d6b443
+		summarizeBy: none
+		sourceColumn: Date
+
+	column 'Year'
+		dataType: int64
+		lineageTag: ebd0c542-0971-4585-baa0-d8c66543102c
+		summarizeBy: sum
+		sourceColumn: Year
+
+	column 'MonthNumber'
+		dataType: int64
+		lineageTag: 25af92f5-a21d-433e-a007-4aa0a7979968
+		summarizeBy: sum
+		sourceColumn: MonthNumber
+
+	column 'Month'
+		dataType: string
+		lineageTag: ed3d59ba-99ab-45e5-9696-f401493011c2
+		summarizeBy: none
+		sourceColumn: Month
+
+	column 'YearMonth'
+		dataType: string
+		lineageTag: 7a1359bf-65ad-4100-9a33-5b1616e1c371
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+	column 'Quarter'
+		dataType: string
+		lineageTag: 6df78073-0fbe-4c72-9ae9-de2b637612a1
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataRoot & "Date.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"Date", type date}, {"Year", Int64.Type}, {"MonthNumber", Int64.Type}, {"Month", type text}, {"YearMonth", type text}, {"Quarter", type text}})
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

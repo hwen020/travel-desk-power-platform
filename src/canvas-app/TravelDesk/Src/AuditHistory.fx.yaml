@@ -9,8 +9,9 @@ AuditHistory As screen:
         Font: =Font.'Segoe UI'
         FontWeight: =FontWeight.Bold
         Height: =72
-        Size: =24
-        Text: ="Travel Desk — Audit History"
+        PaddingRight: =124
+        Size: =If(App.Width<640,14,22)
+        Text: =If(App.Width<640,"Audit History","Travel Desk — Audit History")
         Width: =App.Width
         X: =0
         Y: =0
@@ -39,7 +40,7 @@ AuditHistory As screen:
 
     "galAuditHistoryItems As gallery.'BrowseLayout_Vertical_TwoTextVariant_ver5.0'":
         Height: =App.Height-150
-        Items: =Sort('Audit Logs','Occurred On',SortOrder.Descending)
+        Items: =If(varCurrentRole="Administrator",Sort('Audit Logs','Occurred On',SortOrder.Descending),Blank())
         Layout: =Layout.Vertical
         TemplateSize: =100
         Width: =App.Width-40
@@ -57,7 +58,7 @@ AuditHistory As screen:
 
         lblAuditHistoryStatus As label:
             Color: =RGBA(96,94,92,1)
-            Height: =32
+            Height: =48
             Text: =Text(ThisItem.'Occurred On',DateTimeFormat.ShortDateTime) & " • " & ThisItem.Action
             Width: =Parent.TemplateWidth-40
             X: =20

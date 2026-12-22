@@ -14,7 +14,10 @@
       "td_singleapprovalthreshold": "Single Approval Threshold",
       "td_requestcap": "Request Cap",
       "td_dailyhotelcap": "Daily Hotel Cap",
-      "td_active": "Active"
+      "td_active": "Active",
+      "td_departmentid": "Department",
+      "td_effectivefrom": "Effective From",
+      "td_effectiveuntil": "Effective Until"
     },
     "PreferredName": "Travel Policies",
     "Type": "NativeCDSDataSourceInfo"

@@ -15,7 +15,7 @@ export function completeLinkedQa(original, { outlookReference, threshold = 1000,
   const [, sourceRecordId, sourceRequestNumber] = scope
   const { recordId, requestNumber } = target ?? { recordId: sourceRecordId, requestNumber: sourceRequestNumber }
   assert.match(recordId, /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i)
-  assert.match(requestNumber, /^TD-QA-[A-Z0-9-]+$/)
+  assert.match(requestNumber, /^TD-QA-[A-Za-z0-9-]+$/)
   assert.equal(trigger.runtimeConfiguration.concurrency.runs, 1)
   assert.equal(trigger.inputs.parameters['subscriptionRequest/entityname'], 'td_travelrequest')
   assert.equal(trigger.inputs.parameters['subscriptionRequest/message'], 3)

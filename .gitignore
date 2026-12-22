@@ -24,3 +24,4 @@ artifacts/TravelDesk-modern*
 artifacts/browser-profile/
 .local/browser-profile/
 .env
+.local/powerbi-*/

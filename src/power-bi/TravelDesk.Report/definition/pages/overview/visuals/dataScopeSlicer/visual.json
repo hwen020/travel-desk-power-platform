@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.6.0/schema.json",
+  "name": "dataScopeSlicer",
+  "position": {
+    "x": 1080,
+    "y": 20,
+    "z": 8,
+    "height": 110,
+    "width": 180,
+    "tabOrder": 8
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "TravelRequest"
+                    }
+                  },
+                  "Property": "DataScope"
+                }
+              },
+              "queryRef": "TravelRequest.DataScope",
+              "nativeQueryRef": "DataScope",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,15 @@
+relationship 0d9af3e6-d522-480f-8594-c08cfa8d08ea
+	fromColumn: TravelRequest.DepartmentId
+	toColumn: Department.DepartmentId
+
+relationship b772fc43-0a6b-454a-aaad-0656ec490716
+	fromColumn: TravelRequest.StartDate
+	toColumn: Date.Date
+
+relationship 89ddc32d-7e5a-445a-8682-38b95c43959e
+	fromColumn: ExpenseItem.RequestId
+	toColumn: TravelRequest.RequestId
+
+relationship edcd39ac-5425-4ec6-9230-ffbf8f2de75d
+	fromColumn: ApprovalRecord.RequestId
+	toColumn: TravelRequest.RequestId

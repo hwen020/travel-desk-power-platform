@@ -141,11 +141,14 @@ const optionValues = {
   td_severity_options_v11: [["Information", 795710400], ["Warning", 795710401], ["Error", 795710402], ["Security", 795710403]]
 };
 
-function fieldXml([name, type, display, length]) {
+function fieldXml([name, type, display, length], entityName) {
   let extra = "";
   if (type === "nvarchar") extra = `<MaxLength>${length || 100}</MaxLength><Format>text</Format>`;
   if (type === "money") extra = "<Precision>2</Precision><PrecisionSource>2</PrecisionSource>";
   if (type === "lookup") extra = '<DisplayMask>ValidForAdvancedFind</DisplayMask>';
+  if (type === "bit") {
+    extra = `<AppDefaultValue>-1</AppDefaultValue><optionset Name="${entityName}_${name}"><OptionSetType>bit</OptionSetType><IntroducedVersion>1.0.0.0</IntroducedVersion><IsCustomizable>1</IsCustomizable><displaynames><displayname description="${display}" languagecode="1033" /></displaynames><options><option value="0"><labels><label description="No" languagecode="1033" /></labels></option><option value="1"><labels><label description="Yes" languagecode="1033" /></labels></option></options></optionset>`;
+  }
   if (type === "picklist") {
     const optionName = `${name}_options_v11`;
     const values = optionValues[optionName] || [];
@@ -170,7 +173,7 @@ for (const [name, config] of Object.entries(entities)) {
       <LocalizedCollectionNames><LocalizedCollectionName description="${config.plural}" languagecode="1033" /></LocalizedCollectionNames>
       <Descriptions><Description description="Fictional ${config.label.toLowerCase()} data for Travel Desk." languagecode="1033" /></Descriptions>
       <attributes>
-        ${config.fields.map(fieldXml).join("\n")}
+        ${config.fields.map(field => fieldXml(field, name)).join("\n")}
       </attributes>
       <EntitySetName>${name}s</EntitySetName>
       <IsDuplicateCheckSupported>0</IsDuplicateCheckSupported><IsBusinessProcessEnabled>0</IsBusinessProcessEnabled>

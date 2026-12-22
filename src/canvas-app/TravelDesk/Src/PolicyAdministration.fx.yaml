@@ -9,8 +9,9 @@ PolicyAdministration As screen:
         Font: =Font.'Segoe UI'
         FontWeight: =FontWeight.Bold
         Height: =72
-        Size: =24
-        Text: ="Travel Desk — Policy Administration"
+        PaddingRight: =124
+        Size: =If(App.Width<640,14,22)
+        Text: =If(App.Width<640,"Policy Administration","Travel Desk — Policy Administration")
         Width: =App.Width
         X: =0
         Y: =0
@@ -39,7 +40,7 @@ PolicyAdministration As screen:
 
     "galPolicyAdministrationItems As gallery.'BrowseLayout_Vertical_TwoTextVariant_ver5.0'":
         Height: =App.Height-150
-        Items: ='Travel Policies'
+        Items: =If(varCurrentRole="Administrator",'Travel Policies',Blank())
         Layout: =Layout.Vertical
         TemplateSize: =100
         Width: =App.Width-40
@@ -57,7 +58,7 @@ PolicyAdministration As screen:
 
         lblPolicyAdministrationStatus As label:
             Color: =RGBA(96,94,92,1)
-            Height: =32
+            Height: =48
             Text: ="Request cap $" & Text(ThisItem.'Request Cap') & " • Finance above $" & Text(ThisItem.'Single Approval Threshold')
             Width: =Parent.TemplateWidth-40
             X: =20

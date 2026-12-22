@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.6.0/schema.json",
+  "name": "cardCompliance",
+  "position": {
+    "x": 880,
+    "y": 20,
+    "z": 5,
+    "height": 110,
+    "width": 180,
+    "tabOrder": 5
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "TravelRequest"
+                    }
+                  },
+                  "Property": "Policy Compliance Rate"
+                }
+              },
+              "queryRef": "TravelRequest.Policy Compliance Rate",
+              "nativeQueryRef": "Policy Compliance Rate"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

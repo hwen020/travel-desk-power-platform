@@ -11,6 +11,8 @@
     "NativeCDSDataSourceInfoNameMapping": {
       "td_travelrequestid": "Travel Request",
       "td_name": "Request Number",
+      "td_employeeid": "Employee",
+      "td_departmentid": "Department",
       "td_destination": "Destination",
       "td_businesspurpose": "Business Purpose",
       "td_startdate": "Start Date",

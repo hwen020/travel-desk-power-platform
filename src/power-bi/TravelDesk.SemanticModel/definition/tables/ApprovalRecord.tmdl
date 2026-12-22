@@ -1,0 +1,57 @@
+table 'ApprovalRecord'
+	lineageTag: ee7ec27a-8c7a-4b1c-9391-f29d0b5e0c5e
+
+
+	column 'ApprovalRecordId'
+		dataType: string
+		lineageTag: 6e447b29-b941-4ee6-bcd5-fdfe47462997
+		summarizeBy: none
+		sourceColumn: ApprovalRecordId
+
+	column 'RequestId'
+		dataType: string
+		lineageTag: 9c34301e-2529-4b5e-ac82-097eb470e081
+		summarizeBy: none
+		sourceColumn: RequestId
+
+	column 'Stage'
+		dataType: string
+		lineageTag: fc52fc8d-c2bd-4a2f-849f-47029feeff99
+		summarizeBy: none
+		sourceColumn: Stage
+
+	column 'Decision'
+		dataType: string
+		lineageTag: ed99d1a1-26f9-4961-8c28-ad1f17627fe1
+		summarizeBy: none
+		sourceColumn: Decision
+
+	column 'ApprovedAt'
+		dataType: dateTime
+		lineageTag: be81ce65-dc4d-48f3-824f-e46982c33445
+		summarizeBy: none
+		sourceColumn: ApprovedAt
+
+	column 'DurationMinutes'
+		dataType: int64
+		lineageTag: 5d376e25-d8ae-445a-a5f8-e8b93e7507cf
+		summarizeBy: sum
+		sourceColumn: DurationMinutes
+
+	column 'DataScope'
+		dataType: string
+		lineageTag: 0a368632-e1d8-45a1-9fe5-90d406b777e7
+		summarizeBy: none
+		sourceColumn: DataScope
+
+	partition ApprovalRecord = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataRoot & "ApprovalRecord.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"ApprovalRecordId", type text}, {"RequestId", type text}, {"Stage", type text}, {"Decision", type text}, {"ApprovedAt", type date}, {"DurationMinutes", Int64.Type}, {"DataScope", type text}})
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,33 @@
+table 'Department'
+	lineageTag: 5113fccc-7237-46fd-aca7-9c9d875337cf
+
+
+	column 'DepartmentId'
+		dataType: string
+		lineageTag: 352af394-2e10-456f-ac55-e347a8140cce
+		summarizeBy: none
+		sourceColumn: DepartmentId
+
+	column 'Department'
+		dataType: string
+		lineageTag: 18209151-d178-40bd-acea-0a5dee663745
+		summarizeBy: none
+		sourceColumn: Department
+
+	column 'AnnualBudget'
+		dataType: double
+		lineageTag: eb467484-be52-427c-9a4d-30b17cc262f1
+		summarizeBy: sum
+		sourceColumn: AnnualBudget
+
+	partition Department = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataRoot & "Department.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"DepartmentId", type text}, {"Department", type text}, {"AnnualBudget", type number}})
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

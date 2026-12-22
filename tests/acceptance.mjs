@@ -71,15 +71,17 @@ test(12, "Notifications and failure handling", "SOURCE", () => {
 });
 test(13, "Responsive mobile layout declared", "SOURCE", () => assert.match(read("src/canvas-app/PowerFx.fx"), /App.Width < 640/));
 test(14, "Power BI measures present", "SOURCE", () => {
-  const dax = read("src/power-bi/TravelDesk.SemanticModel/definition/tables/TravelDeskMetrics.tmdl");
-  for (const name of ["Total Travel Expenses", "Budget vs Actual", "Average Approval Time", "Pending Requests", "Department Expense Breakdown", "Policy Compliance Rate", "Monthly Expense Trend"]) assert.match(dax, new RegExp(name));
+  const tables = "src/power-bi/TravelDesk.SemanticModel/definition/tables";
+  const dax = fs.readdirSync(path.join(root, tables)).filter(f => f.endsWith(".tmdl"))
+    .map(f => read(path.join(tables, f))).join("\n");
+  for (const name of ["Total Travel Expenses", "Budget vs Actual", "Average Approval Time", "Pending Requests", "Department Expense Breakdown", "Policy Compliance Rate", "Monthly Expense Trend"]) assert.match(dax, new RegExp("^\\s*measure '" + name + "'\\s*=", "m"));
 });
 test(15, "PAC solution artifact exists and is nonempty", "PACKAGE", () => assert.ok(fs.statSync(path.join(root, "artifacts/TravelDeskPowerPlatform_1_0_0_0_unmanaged.zip")).size > 5000));
 
 fs.mkdirSync(path.join(root, "artifacts"), { recursive: true });
 fs.writeFileSync(path.join(root, "artifacts", "acceptance-results.json"), JSON.stringify({
   executedAt: new Date().toISOString(),
-  note: "LOCAL/PACKAGE/SOURCE tests are real and were executed. Dataverse import, Canvas runtime, flow execution, email, SharePoint, Power BI refresh, and tenant RBAC remain BLOCKED without Microsoft authentication.",
+  note: "Local source and package checks only. See TEST_REPORT.md for separate platform evidence.",
   summary: {
     passed: results.filter(x => x.status === "PASS").length,
     failed: results.filter(x => x.status === "FAIL").length,

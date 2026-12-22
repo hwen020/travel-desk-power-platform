@@ -9,8 +9,9 @@ ManagerApproval As screen:
         Font: =Font.'Segoe UI'
         FontWeight: =FontWeight.Bold
         Height: =72
-        Size: =24
-        Text: ="Travel Desk — Manager Approval"
+        PaddingRight: =124
+        Size: =If(App.Width<640,14,22)
+        Text: =If(App.Width<640,"Manager Approval","Travel Desk — Manager Approval")
         Width: =App.Width
         X: =0
         Y: =0
@@ -38,8 +39,8 @@ ManagerApproval As screen:
         ZIndex: =3
 
     "galManagerApprovalItems As gallery.'BrowseLayout_Vertical_TwoTextVariant_ver5.0'":
-        Height: =App.Height-150
-        Items: =Filter('Travel Requests',Text('Request Status')="Request Status (Travel Requests)'.'Pending Manager")
+        Height: =Max(100,App.Height-216)
+        Items: =Filter('Travel Requests','Request Status'='Request Status (Travel Requests)'.'Pending Manager' And varCurrentRole="Manager")
         Layout: =Layout.Vertical
         TemplateSize: =100
         Width: =App.Width-40
@@ -64,25 +65,12 @@ ManagerApproval As screen:
             Y: =50
             ZIndex: =2
 
-    btnApproveManagerApproval As button:
-        OnSelect: =Patch('Approval Records',Defaults('Approval Records'),{'Approval Number':"APR-"&Text(Now(),"yyyymmddhhmmss"),'Travel Request':galManagerApprovalItems.Selected,'Approval Stage':"Manager",Decision:"Approved",'Approved At':Now(),'Approver Object ID':User().EntraObjectId});Patch('Travel Requests',galManagerApprovalItems.Selected,{'Request Status':If("Manager"="Manager" And galManagerApprovalItems.Selected.'Estimated Amount'>=1000,'Request Status (Travel Requests)'.'Pending Finance','Request Status (Travel Requests)'.Approved)});Patch('Audit Logs',Defaults('Audit Logs'),{'Event Name':"Manager approval",Action:"APPROVED",'Occurred On':Now(),'Correlation ID':galManagerApprovalItems.Selected.'Idempotency Key'})
-        Text: ="Approve"
+    btnOpenManagerApprovals As button:
+        Visible: =varCurrentRole="Manager"
+        OnSelect: =Launch("https://make.powerautomate.com/")
+        Text: ="Power Automate • Approvals"
+        Width: =Min(320,App.Width-40)
+        Height: =48
         X: =20
-        Y: =App.Height-Self.Height-20
+        Y: =App.Height-Self.Height-16
         ZIndex: =5
-
-    btnReturnManagerApproval As button:
-        Fill: =RGBA(202,80,16,1)
-        OnSelect: =Patch('Travel Requests',galManagerApprovalItems.Selected,{'Request Status':'Request Status (Travel Requests)'.Returned,'Return Reason':"Revision requested"})
-        Text: ="Return"
-        X: =260
-        Y: =App.Height-Self.Height-20
-        ZIndex: =6
-
-    btnRejectManagerApproval As button:
-        Fill: =RGBA(168,0,0,1)
-        OnSelect: =Patch('Travel Requests',galManagerApprovalItems.Selected,{'Request Status':'Request Status (Travel Requests)'.Rejected})
-        Text: ="Reject"
-        X: =500
-        Y: =App.Height-Self.Height-20
-        ZIndex: =7

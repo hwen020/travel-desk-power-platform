@@ -14,4 +14,5 @@ jobs:
           solution-file: artifacts/TravelDeskPowerPlatform_1_0_0_0_unmanaged.zip
           solution-type: Unmanaged
       - run: node tests/acceptance.mjs
-      - run: node --test tests/linked-qa-definition.mjs
+      - run: node --test tests/canvas-pages.mjs tests/powerbi-data.mjs tests/dataverse-conditional.mjs tests/linked-qa-definition.mjs tests/qa-approval.mjs tests/qa-notification-worker.mjs tests/qa-operation-key.mjs tests/qa-policy-definition.mjs tests/qa-policy-matrix.mjs
+      - run: python -B tests/expense_boundary.py

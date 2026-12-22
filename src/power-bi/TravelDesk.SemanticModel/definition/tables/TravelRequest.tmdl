@@ -1,0 +1,114 @@
+table 'TravelRequest'
+	lineageTag: afc3c4e7-a8f1-4da9-9ac5-19b3b8746bed
+
+	measure 'Total Travel Expenses' = SUM('ExpenseItem'[Amount])
+		formatString: $#,0.00
+		lineageTag: 37cb5f3b-66dc-410f-8805-8d9d4bbd2aa0
+
+	measure 'Budget vs Actual' = SUM('Department'[AnnualBudget]) - [Total Travel Expenses]
+		formatString: $#,0.00
+		lineageTag: 6ac2d8c7-e172-42d3-bea1-7ce97b7be54f
+
+	measure 'Average Approval Time' = DIVIDE(SUM('ApprovalRecord'[DurationMinutes]), COUNTROWS('ApprovalRecord')) / 60
+		formatString: 0.0 "hours"
+		lineageTag: 4e658693-f1ea-4e84-a2ea-74c849c393ae
+
+	measure 'Pending Requests' = CALCULATE(COUNTROWS('TravelRequest'), 'TravelRequest'[Status] IN {"Pending Manager", "Pending Finance"})
+		formatString: #,0
+		lineageTag: f952c8bd-ca4b-4ca9-a019-569823732f8f
+
+	measure 'Policy Compliance Rate' = DIVIDE(CALCULATE(COUNTROWS('TravelRequest'), 'TravelRequest'[OverBudget] = FALSE()), COUNTROWS('TravelRequest'))
+		formatString: 0.0%
+		lineageTag: 260e2d2c-6a9d-47e1-9cca-5c2bc7e26d84
+
+	measure 'Department Expense Breakdown' = [Total Travel Expenses]
+		formatString: $#,0.00
+		lineageTag: 3e35dca7-c5b1-4ea5-95ab-1c2f73cb86e1
+
+	measure 'Monthly Expense Trend' = CALCULATE([Total Travel Expenses], KEEPFILTERS(TREATAS(VALUES('Date'[Date]), 'TravelRequest'[StartDate])))
+		formatString: $#,0.00
+		lineageTag: 43042966-63f8-4735-8f19-cff7ac29492a
+
+	column 'RequestId'
+		dataType: string
+		lineageTag: 1c3d9d6d-7c69-4ccc-8a23-0d0b2a7ec381
+		summarizeBy: none
+		sourceColumn: RequestId
+
+	column 'RequestNumber'
+		dataType: string
+		lineageTag: 9b6afed4-9fc6-4779-9a76-585420760f59
+		summarizeBy: none
+		sourceColumn: RequestNumber
+
+	column 'EmployeeKey'
+		dataType: string
+		lineageTag: 23d37d21-756f-4444-affb-e9cadb4b585a
+		summarizeBy: none
+		sourceColumn: EmployeeKey
+
+	column 'DepartmentId'
+		dataType: string
+		lineageTag: 83dc59f4-a433-4e2d-adfa-7bc18d53a491
+		summarizeBy: none
+		sourceColumn: DepartmentId
+
+	column 'StartDate'
+		dataType: dateTime
+		lineageTag: 59077b9c-93ba-4641-b187-8bdd440cf4e2
+		summarizeBy: none
+		sourceColumn: StartDate
+
+	column 'EndDate'
+		dataType: dateTime
+		lineageTag: 71e74366-732b-4652-8534-eff3a58f886d
+		summarizeBy: none
+		sourceColumn: EndDate
+
+	column 'EstimatedAmount'
+		dataType: double
+		lineageTag: a45008d0-cd40-4deb-a278-8ebfc796b84e
+		summarizeBy: sum
+		sourceColumn: EstimatedAmount
+
+	column 'Status'
+		dataType: string
+		lineageTag: f95b6433-16cc-4b61-8e79-af488c297bbb
+		summarizeBy: none
+		sourceColumn: Status
+
+	column 'StatusCode'
+		dataType: int64
+		lineageTag: 0d84e15c-7f71-4869-9ace-daed6486b4d4
+		summarizeBy: sum
+		sourceColumn: StatusCode
+
+	column 'OverBudget'
+		dataType: boolean
+		lineageTag: 735b841a-a8c1-4aa4-a0af-ac65003c1e0d
+		summarizeBy: none
+		sourceColumn: OverBudget
+
+	column 'SubmittedOn'
+		dataType: dateTime
+		lineageTag: 821d103b-36d8-483a-a458-eebaa45e51b2
+		summarizeBy: none
+		sourceColumn: SubmittedOn
+
+	column 'DataScope'
+		dataType: string
+		lineageTag: fce49142-192f-4658-9fdc-b192e6026ef1
+		summarizeBy: none
+		sourceColumn: DataScope
+
+	partition TravelRequest = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataRoot & "TravelRequest.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"RequestId", type text}, {"RequestNumber", type text}, {"EmployeeKey", type text}, {"DepartmentId", type text}, {"StartDate", type date}, {"EndDate", type date}, {"EstimatedAmount", type number}, {"Status", type text}, {"StatusCode", Int64.Type}, {"OverBudget", type logical}, {"SubmittedOn", type date}, {"DataScope", type text}})
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

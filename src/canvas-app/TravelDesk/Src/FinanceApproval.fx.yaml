@@ -9,8 +9,9 @@ FinanceApproval As screen:
         Font: =Font.'Segoe UI'
         FontWeight: =FontWeight.Bold
         Height: =72
-        Size: =24
-        Text: ="Travel Desk — Finance Approval"
+        PaddingRight: =124
+        Size: =If(App.Width<640,14,22)
+        Text: =If(App.Width<640,"Finance Approval","Travel Desk — Finance Approval")
         Width: =App.Width
         X: =0
         Y: =0
@@ -38,8 +39,8 @@ FinanceApproval As screen:
         ZIndex: =3
 
     "galFinanceApprovalItems As gallery.'BrowseLayout_Vertical_TwoTextVariant_ver5.0'":
-        Height: =App.Height-150
-        Items: =Filter('Travel Requests',Text('Request Status')="Request Status (Travel Requests)'.'Pending Finance")
+        Height: =Max(100,App.Height-216)
+        Items: =Filter('Travel Requests','Request Status'='Request Status (Travel Requests)'.'Pending Finance' And varCurrentRole="Finance")
         Layout: =Layout.Vertical
         TemplateSize: =100
         Width: =App.Width-40
@@ -64,25 +65,12 @@ FinanceApproval As screen:
             Y: =50
             ZIndex: =2
 
-    btnApproveFinanceApproval As button:
-        OnSelect: =Patch('Approval Records',Defaults('Approval Records'),{'Approval Number':"APR-"&Text(Now(),"yyyymmddhhmmss"),'Travel Request':galFinanceApprovalItems.Selected,'Approval Stage':"Finance",Decision:"Approved",'Approved At':Now(),'Approver Object ID':User().EntraObjectId});Patch('Travel Requests',galFinanceApprovalItems.Selected,{'Request Status':If("Finance"="Manager" And galFinanceApprovalItems.Selected.'Estimated Amount'>=1000,'Request Status (Travel Requests)'.'Pending Finance','Request Status (Travel Requests)'.Approved)});Patch('Audit Logs',Defaults('Audit Logs'),{'Event Name':"Finance approval",Action:"APPROVED",'Occurred On':Now(),'Correlation ID':galFinanceApprovalItems.Selected.'Idempotency Key'})
-        Text: ="Approve"
+    btnOpenFinanceApprovals As button:
+        Visible: =varCurrentRole="Finance"
+        OnSelect: =Launch("https://make.powerautomate.com/")
+        Text: ="Power Automate • Approvals"
+        Width: =Min(320,App.Width-40)
+        Height: =48
         X: =20
-        Y: =App.Height-Self.Height-20
+        Y: =App.Height-Self.Height-16
         ZIndex: =5
-
-    btnReturnFinanceApproval As button:
-        Fill: =RGBA(202,80,16,1)
-        OnSelect: =Patch('Travel Requests',galFinanceApprovalItems.Selected,{'Request Status':'Request Status (Travel Requests)'.Returned,'Return Reason':"Revision requested"})
-        Text: ="Return"
-        X: =260
-        Y: =App.Height-Self.Height-20
-        ZIndex: =6
-
-    btnRejectFinanceApproval As button:
-        Fill: =RGBA(168,0,0,1)
-        OnSelect: =Patch('Travel Requests',galFinanceApprovalItems.Selected,{'Request Status':'Request Status (Travel Requests)'.Rejected})
-        Text: ="Reject"
-        X: =500
-        Y: =App.Height-Self.Height-20
-        ZIndex: =7

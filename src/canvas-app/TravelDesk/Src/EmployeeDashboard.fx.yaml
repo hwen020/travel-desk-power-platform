@@ -9,8 +9,9 @@ EmployeeDashboard As screen:
         Font: =Font.'Segoe UI'
         FontWeight: =FontWeight.Bold
         Height: =72
-        Size: =24
-        Text: ="Travel Desk — Employee Dashboard"
+        PaddingRight: =124
+        Size: =If(App.Width<640,14,22)
+        Text: =If(App.Width<640,"Employee Dashboard","Travel Desk — Employee Dashboard")
         Width: =App.Width
         X: =0
         Y: =0
@@ -30,7 +31,7 @@ EmployeeDashboard As screen:
     btnNew As button:
         Fill: =RGBA(0, 120, 212, 1)
         Height: =64
-        OnSelect: =Navigate(NewTravelRequest, ScreenTransition.Cover)
+        OnSelect: =Reset(txtDestination);Reset(txtPurpose);Reset(txtAmount);Reset(dtStart);Reset(dtEnd);Navigate(NewTravelRequest, ScreenTransition.Cover)
         Size: =18
         Text: ="New Travel Request"
         Width: =If(App.Width < 640, App.Width-40, 280)
@@ -52,7 +53,7 @@ EmployeeDashboard As screen:
         Height: =56
         OnSelect: =Navigate(ManagerApproval, ScreenTransition.Cover)
         Text: ="Manager Workbench"
-        Visible: =varCurrentRole = "Manager" Or varCurrentRole = "Administrator"
+        Visible: =varCurrentRole = "Manager"
         Width: =240
         X: =20
         Y: =280
@@ -62,9 +63,9 @@ EmployeeDashboard As screen:
         Height: =56
         OnSelect: =Navigate(FinanceApproval, ScreenTransition.Cover)
         Text: ="Finance Workbench"
-        Visible: =varCurrentRole = "Finance" Or varCurrentRole = "Administrator"
+        Visible: =varCurrentRole = "Finance"
         Width: =240
-        X: =280
+        X: =20
         Y: =280
         ZIndex: =6
 
@@ -74,6 +75,16 @@ EmployeeDashboard As screen:
         Text: ="Policy Administration"
         Visible: =varCurrentRole = "Administrator"
         Width: =240
-        X: =540
+        X: =20
         Y: =280
         ZIndex: =7
+
+    btnAudit As button:
+        Height: =56
+        OnSelect: =Navigate(AuditHistory,ScreenTransition.Cover)
+        Text: ="Audit history"
+        Visible: =varCurrentRole="Administrator"
+        Width: =240
+        X: =If(App.Width<640,20,320)
+        Y: =If(App.Width<640,352,280)
+        ZIndex: =8

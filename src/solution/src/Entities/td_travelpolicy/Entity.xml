@@ -131,6 +131,7 @@
       <IsDataSourceSecret>0</IsDataSourceSecret><AutoNumberFormat></AutoNumberFormat><IsSearchable>1</IsSearchable>
       <IsFilterable>0</IsFilterable><IsRetrievable>1</IsRetrievable><IsLocalizable>0</IsLocalizable>
       <displaynames><displayname description="Active" languagecode="1033" /></displaynames>
+      <AppDefaultValue>-1</AppDefaultValue><optionset Name="td_travelpolicy_td_active"><OptionSetType>bit</OptionSetType><IntroducedVersion>1.0.0.0</IntroducedVersion><IsCustomizable>1</IsCustomizable><displaynames><displayname description="Active" languagecode="1033" /></displaynames><options><option value="0"><labels><label description="No" languagecode="1033" /></labels></option><option value="1"><labels><label description="Yes" languagecode="1033" /></labels></option></options></optionset>
       
     </attribute>
       </attributes>
