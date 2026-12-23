@@ -1,5 +1,7 @@
 # Travel Desk — Enterprise Travel & Expense Management System with Dual Architecture
 
+[Live demo · local only](#live-demo) · [Project showcase](https://hwen020.github.io/hwen020/travel.html) · [Screenshot gallery](https://hwen020.github.io/hwen020/travel.html#gallery) · [Architecture](https://hwen020.github.io/hwen020/travel.html#architecture) · [Source code](https://github.com/hwen020/travel-desk-power-platform/tree/main/backend/standalone)
+
 **One business workflow, two implementations.** Travel Desk takes an employee from a draft and its receipts through policy checks, approval, revision and audit. The Microsoft edition demonstrates low-code automation across enterprise services. The independent edition makes transaction boundaries, access checks and recovery explicit in a Node.js and PostgreSQL application.
 
 [![Microsoft and independent technology stacks, side by side](docs/stack.svg)](docs/DUAL_ARCHITECTURE.md)
@@ -10,6 +12,10 @@
 ## Live demo
 
 **Available locally on Windows.** No public sign-in endpoint is hosted. The independent app uses real database transactions and synthetic records. A local installation generates its own accounts. Four separate authenticated browser sessions exercised the employee, manager, finance and administrator workflows.
+
+[Explore the four-role demo setup](docs/DEMO_DEPLOYMENT.md). The optional isolated mode supports Employee, Manager, Finance and Admin. Sign out and select the next role in the same browser to continue the trip. The standard launcher still uses individual credentials.
+
+The December walkthrough combines the trip and expense in one submission. A manager returns the request, the employee revises it and Finance approves version two after the manager. Booking and payment are outside this workflow.
 
 For a quick walkthrough without installing anything, [follow the evidence gallery](docs/EVIDENCE_GALLERY.md).
 

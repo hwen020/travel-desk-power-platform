@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: travel-desk-isolated-preview
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci --prefix backend --omit=dev
+    startCommand: node backend/standalone/demo.mjs
+    healthCheckPath: /travel-qa/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PGHOST
+        sync: false
+      - key: PGDATABASE
+        sync: false
+      - key: PGUSER
+        value: td_web
+      - key: PGPASSWORD
+        sync: false

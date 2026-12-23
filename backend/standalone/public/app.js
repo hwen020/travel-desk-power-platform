@@ -95,7 +95,15 @@ function login(){
  const info=element('section',undefined,'welcome-card')
  info.append(element('strong','TRAVEL & EXPENSE','eyebrow'),element('h1','Manage the whole trip in one workspace.'),p('Plan a trip, attach receipts and follow each decision.'))
  const access=element('section',undefined,'welcome-flow')
- access.append(element('h2','Independent workspace'),form([field('login','Account'),field('password','Password',{type:'password'})],'Sign in',async v=>{
+ if(document.documentElement.dataset.demo){
+   access.append(element('h2','Try a demo role'),p('Use sample data only. Sign out to switch roles in this browser. Your workspace expires after 30 minutes.'))
+   for(const role of ['Employee','Manager','Finance','Admin']){
+     access.append(action(role,async()=>{
+       await api('/login',{login:role.toLowerCase()})
+       await refresh()
+     },true))
+   }
+ }else access.append(element('h2','Independent workspace'),form([field('login','Account'),field('password','Password',{type:'password'})],'Sign in',async v=>{
    await api('/login',v)
    await refresh()
  }))

@@ -184,7 +184,11 @@ export async function execute(q,a,c,key){
 export async function deliver(q,row){
  await q('INSERT INTO inbox(id,recipient,body) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',row.id,row.recipient,row.body)
 }
-export const dispatch=(pool,channel=deliver)=>transaction(pool,async q=>{
+export const dispatch=(pool,channel=deliver,scope=null)=>transaction(pool,async q=>{
+ if(scope){
+   check(/^visit_[1-6]$/.test(scope),'INVALID')
+   await q('SET LOCAL search_path='+scope+',pg_catalog')
+ }
  const jobs=await q("SELECT * FROM outbox WHERE state IN ('pending','retry') AND due<=now() ORDER BY due LIMIT 32 FOR UPDATE SKIP LOCKED")
  for(const row of jobs){
    await q('SAVEPOINT delivery')
