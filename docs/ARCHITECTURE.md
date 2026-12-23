@@ -1,12 +1,26 @@
 # Architecture
 
+## Where the trust boundary sits
+
+```text
+Employee → Canvas → caller-scoped validation → Dataverse draft and snapshot
+                                              ↓
+Native manager task → conditional finance task → decision history → audit
+Expense → request lookup → isolated SharePoint item
+Five CSV extracts → Power BI Desktop model
+```
+
+The published QA path used a caller-provided Dataverse connection. The separate local candidate adds a delegated service, guarded draft transaction, four role projections, and an ETag-controlled notification queue. A checked-in workflow definition is not proof that its connection was bound. Only an existing webmail exchange establishes the cross-account receipt.
+
+The clean schema requires a separate destination. Original organization-owned tables cannot be made equivalent to user-owned rows through Canvas filters. The new guard checks writes at the service boundary. Native decisions remain in Approvals. A worker stores an uncertain result before sending and waits for evidence after ambiguous failures. See [technical gates](TECHNICAL_COMPLETENESS.md).
+
 ## Components
 
 1. **Canvas App** — employee, expense, history, manager, finance, and policy screens.
 2. **Dataverse** — normalized records, relationships, status values, audit records, and security roles.
 3. **Cloud flows** — submission trigger, amount/department policy selection, approval stages, reminders, notifications, idempotency, and failure scope.
 4. **Microsoft 365** — Outlook for notifications; SharePoint for travel evidence metadata and file storage.
-5. **Power BI** — DirectQuery-ready measures and department/month trend visuals.
+5. **Power BI** — Desktop CSV import model with four relationships and monthly reconciliation.
 
 ## Data model
 

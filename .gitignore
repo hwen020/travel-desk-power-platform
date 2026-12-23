@@ -25,3 +25,14 @@ artifacts/browser-profile/
 .local/browser-profile/
 .env
 .local/powerbi-*/
+
+# Backup material and transfer secrets stay outside version control.
+*.dpapi
+*.tdenc
+*.wrap
+*.pfx
+*.p12
+*.key
+*.pem
+Increment.zip
+TravelDesk-Recovery-*.zip

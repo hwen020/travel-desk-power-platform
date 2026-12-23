@@ -9,7 +9,7 @@ export async function processNotification(id, io, now = Date.now()) {
   if (!entry || !queueReady(entry.row, now)) return 'NOT_READY'
   const { row, etag } = entry
   const request = await io.readRequest(row.requestId)
-  if (!request || request.version !== row.version || !['Approved', 'Rejected', 'Returned'].includes(request.status)) return 'STALE'
+  if (!request || request.version !== row.version || !(io.eligible ? io.eligible(row, request) : ['Approved', 'Rejected', 'Returned'].includes(request.status))) return 'STALE'
   if (!await io.verifyRecipient(row, request)) return 'UNAUTHORIZED'
   // Persist an ambiguous/in-flight state BEFORE sending. A crash after this
   // write requires inspection, even if the transport was never called.
@@ -18,13 +18,14 @@ export async function processNotification(id, io, now = Date.now()) {
   if (!claimed || claimed.row.state !== 'unknown') return 'RECONCILE'
   const current = await io.readRequest(row.requestId)
   if (!current || current.version !== row.version || current.status !== request.status || !await io.verifyRecipient(row, current)) return 'RECONCILE'
+  let receipt
   try {
-    await io.send(row, current)
+    receipt = await io.send(row, current)
   } catch (error) {
     // A transport exception is ambiguous by default. Only a transport that
     // explicitly establishes that sending never started may mark it retryable.
     const failed = queueFailure(claimed.row, { error: error.message, definitelyNotSent: error.definitelyNotSent === true, now })
     return await io.updateQueue(id, claimed.etag, failed) === 'UPDATED' ? failed.state : 'RECONCILE'
   }
-  return await io.updateQueue(id, claimed.etag, { ...claimed.row, state: 'sent', nextRetry: null }) === 'UPDATED' ? 'SENT' : 'RECONCILE'
+  return await io.updateQueue(id, claimed.etag, { ...claimed.row, state: 'sent', nextRetry: null, ...(receipt ? {receipt} : {}) }) === 'UPDATED' ? 'SENT' : 'RECONCILE'
 }

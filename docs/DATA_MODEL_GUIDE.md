@@ -1,107 +1,372 @@
 # Data Model Guide
 
+## M1. 从导出文件核对模型
+
+本节逐项解析原环境受保护的 TravelDeskPowerPlatform 非托管导出、恢复字典和本地 TravelDeskScopedQA 的七份 Entity.xml。云端列指历史导出时可见的定义，不能推断当前环境全部系统列。独立安全试点的 td_qasec 前缀属于另一套空表，不合并计数。只有在新环境首次创建时才选择所有权。
+
+|逻辑表|原导出所有权|导出属性|恢复字段|候选所有权|候选显式属性|
+|---|---|---:|---:|---|---:|
+|td_approvalrecord|OrgOwned|22|9|UserOwned|9|
+|td_auditlog|OrgOwned|24|11|UserOwned|11|
+|td_department|OrgOwned|21|5|OrgOwned|5|
+|td_employee|OrgOwned|20|7|UserOwned|7|
+|td_expenseitem|OrgOwned|24|8|UserOwned|8|
+|td_travelpolicy|OrgOwned|27|9|OrgOwned|9|
+|td_travelrequest|OrgOwned|33|17|UserOwned|17|
+
+原导出共 **171 个表内属性**，其中恢复映射与候选显式字段集合一致，共 **66 个**。余下 105 个是导出额外属性，包括六个本位币金额列。下表逐表列出，重复系统列按所属表分别计数。新候选没有另建通知实体。平台在创建 UserOwned 表时还会生成所有者等列，需要从目标环境重新读取元数据。不能把这些列当成已部署。
+
+## M2. 字段字典与默认值
+
+在 Maker → Solutions → Tables → Columns 先对照显示名和 Name，再设置 Data type 与 Required。systemrequired 是平台必填，required 是业务必填，none 表示元数据未设必填。主键由平台生成 GUID 或受控导入保留原 GUID。未声明表示没有可复用的显式默认值。-1 为导出原始配置，不能据此认定 Boolean 为真或假。金额按交易币读取，_base 由平台维护。列定义以表内逻辑名为键，显示名可能随语言变化。
+
+### td_approvalrecord · Approval Record
+
+|逻辑名|显示名|导出类型 / 候选类型|必填级别（导出 / 候选）|默认值（导出 / 候选）|生成或关联|
+|---|---|---|---|---|---|
+|td_approvalrecordid|Approval Record|primarykey / primarykey|systemrequired / systemrequired|未声明 / 未声明|PK · GUID|
+|td_name|Approval Number|nvarchar / nvarchar|required / required|未声明 / 未声明|应用列|
+|td_travelrequestid|Travel Request|lookup / lookup|none / none|未声明 / 未声明|td_travelrequest|
+|td_stage|Approval Stage|picklist / picklist|none / none|-1 / 未声明|应用列|
+|td_decision|Decision|picklist / picklist|none / none|-1 / 未声明|应用列|
+|td_approverobjectid|Approver Object ID|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_approvedat|Approved At|datetime / datetime|none / none|未声明 / 未声明|应用列|
+|td_comment|Comment|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_durationminutes|Duration Minutes|int / int|none / none|未声明 / 未声明|应用列|
+|createdby|Created By|lookup / —|none / —|未声明 / —|系统维护|
+|createdon|Created On|datetime / —|none / —|未声明 / —|系统维护|
+|createdonbehalfby|Created By (Delegate)|lookup / —|none / —|未声明 / —|系统维护|
+|importsequencenumber|Import Sequence Number|int / —|none / —|未声明 / —|系统维护|
+|modifiedby|Modified By|lookup / —|none / —|未声明 / —|系统维护|
+|modifiedon|Modified On|datetime / —|none / —|未声明 / —|系统维护|
+|modifiedonbehalfby|Modified By (Delegate)|lookup / —|none / —|未声明 / —|系统维护|
+|organizationid|Organization Id|lookup / —|none / —|未声明 / —|系统维护|
+|overriddencreatedon|Record Created On|datetime / —|none / —|未声明 / —|系统维护|
+|statecode|Status|state / —|systemrequired / —|未声明 / —|系统维护|
+|statuscode|Status Reason|status / —|none / —|未声明 / —|系统维护|
+|timezoneruleversionnumber|Time Zone Rule Version Number|int / —|none / —|未声明 / —|系统维护|
+|utcconversiontimezonecode|UTC Conversion Time Zone Code|int / —|none / —|未声明 / —|系统维护|
+
+### td_auditlog · Audit Log
+
+|逻辑名|显示名|导出类型 / 候选类型|必填级别（导出 / 候选）|默认值（导出 / 候选）|生成或关联|
+|---|---|---|---|---|---|
+|td_auditlogid|Audit Log|primarykey / primarykey|systemrequired / systemrequired|未声明 / 未声明|PK · GUID|
+|td_name|Event Name|nvarchar / nvarchar|required / required|未声明 / 未声明|应用列|
+|td_travelrequestid|Travel Request|lookup / lookup|none / none|未声明 / 未声明|td_travelrequest|
+|td_actorobjectid|Actor Object ID|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_action|Action|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_oldvalue|Old Value|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_newvalue|New Value|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_correlationid|Correlation ID|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_flowrunid|Flow Run ID|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_occurredon|Occurred On|datetime / datetime|none / none|未声明 / 未声明|应用列|
+|td_severity|Severity|picklist / picklist|none / none|-1 / 未声明|应用列|
+|createdby|Created By|lookup / —|none / —|未声明 / —|系统维护|
+|createdon|Created On|datetime / —|none / —|未声明 / —|系统维护|
+|createdonbehalfby|Created By (Delegate)|lookup / —|none / —|未声明 / —|系统维护|
+|importsequencenumber|Import Sequence Number|int / —|none / —|未声明 / —|系统维护|
+|modifiedby|Modified By|lookup / —|none / —|未声明 / —|系统维护|
+|modifiedon|Modified On|datetime / —|none / —|未声明 / —|系统维护|
+|modifiedonbehalfby|Modified By (Delegate)|lookup / —|none / —|未声明 / —|系统维护|
+|organizationid|Organization Id|lookup / —|none / —|未声明 / —|系统维护|
+|overriddencreatedon|Record Created On|datetime / —|none / —|未声明 / —|系统维护|
+|statecode|Status|state / —|systemrequired / —|未声明 / —|系统维护|
+|statuscode|Status Reason|status / —|none / —|未声明 / —|系统维护|
+|timezoneruleversionnumber|Time Zone Rule Version Number|int / —|none / —|未声明 / —|系统维护|
+|utcconversiontimezonecode|UTC Conversion Time Zone Code|int / —|none / —|未声明 / —|系统维护|
+
+### td_department · Department
+
+|逻辑名|显示名|导出类型 / 候选类型|必填级别（导出 / 候选）|默认值（导出 / 候选）|生成或关联|
+|---|---|---|---|---|---|
+|td_departmentid|Department|primarykey / primarykey|systemrequired / systemrequired|未声明 / 未声明|PK · GUID|
+|td_name|Department Name|nvarchar / nvarchar|required / required|未声明 / 未声明|应用列|
+|td_code|Department Code|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_annualbudget|Annual Travel Budget|money / money|none / none|未声明 / 未声明|应用列|
+|td_financeapproverobjectid|Finance Approver Object ID|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|createdby|Created By|lookup / —|none / —|未声明 / —|系统维护|
+|createdon|Created On|datetime / —|none / —|未声明 / —|系统维护|
+|createdonbehalfby|Created By (Delegate)|lookup / —|none / —|未声明 / —|系统维护|
+|exchangerate|Exchange Rate|decimal / —|none / —|未声明 / —|系统维护|
+|importsequencenumber|Import Sequence Number|int / —|none / —|未声明 / —|系统维护|
+|modifiedby|Modified By|lookup / —|none / —|未声明 / —|系统维护|
+|modifiedon|Modified On|datetime / —|none / —|未声明 / —|系统维护|
+|modifiedonbehalfby|Modified By (Delegate)|lookup / —|none / —|未声明 / —|系统维护|
+|organizationid|Organization Id|lookup / —|none / —|未声明 / —|系统维护|
+|overriddencreatedon|Record Created On|datetime / —|none / —|未声明 / —|系统维护|
+|statecode|Status|state / —|systemrequired / —|未声明 / —|系统维护|
+|statuscode|Status Reason|status / —|none / —|未声明 / —|系统维护|
+|td_annualbudget_base|Annual Travel Budget (Base)|money / —|none / —|未声明 / —|系统维护|
+|timezoneruleversionnumber|Time Zone Rule Version Number|int / —|none / —|未声明 / —|系统维护|
+|transactioncurrencyid|Currency|lookup / —|none / —|未声明 / —|系统维护|
+|utcconversiontimezonecode|UTC Conversion Time Zone Code|int / —|none / —|未声明 / —|系统维护|
+
+### td_employee · Employee
+
+|逻辑名|显示名|导出类型 / 候选类型|必填级别（导出 / 候选）|默认值（导出 / 候选）|生成或关联|
+|---|---|---|---|---|---|
+|td_employeeid|Employee|primarykey / primarykey|systemrequired / systemrequired|未声明 / 未声明|PK · GUID|
+|td_name|Employee Name|nvarchar / nvarchar|required / required|未声明 / 未声明|应用列|
+|td_email|Work Email|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_entraidobjectid|Entra Object ID|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_role|Application Role|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_departmentid|Department|lookup / lookup|none / none|未声明 / 未声明|td_department|
+|td_managerid|Manager|lookup / lookup|none / none|未声明 / 未声明|td_employee|
+|createdby|Created By|lookup / —|none / —|未声明 / —|系统维护|
+|createdon|Created On|datetime / —|none / —|未声明 / —|系统维护|
+|createdonbehalfby|Created By (Delegate)|lookup / —|none / —|未声明 / —|系统维护|
+|importsequencenumber|Import Sequence Number|int / —|none / —|未声明 / —|系统维护|
+|modifiedby|Modified By|lookup / —|none / —|未声明 / —|系统维护|
+|modifiedon|Modified On|datetime / —|none / —|未声明 / —|系统维护|
+|modifiedonbehalfby|Modified By (Delegate)|lookup / —|none / —|未声明 / —|系统维护|
+|organizationid|Organization Id|lookup / —|none / —|未声明 / —|系统维护|
+|overriddencreatedon|Record Created On|datetime / —|none / —|未声明 / —|系统维护|
+|statecode|Status|state / —|systemrequired / —|未声明 / —|系统维护|
+|statuscode|Status Reason|status / —|none / —|未声明 / —|系统维护|
+|timezoneruleversionnumber|Time Zone Rule Version Number|int / —|none / —|未声明 / —|系统维护|
+|utcconversiontimezonecode|UTC Conversion Time Zone Code|int / —|none / —|未声明 / —|系统维护|
+
+### td_expenseitem · Expense Item
+
+|逻辑名|显示名|导出类型 / 候选类型|必填级别（导出 / 候选）|默认值（导出 / 候选）|生成或关联|
+|---|---|---|---|---|---|
+|td_expenseitemid|Expense Item|primarykey / primarykey|systemrequired / systemrequired|未声明 / 未声明|PK · GUID|
+|td_name|Expense Description|nvarchar / nvarchar|required / required|未声明 / 未声明|应用列|
+|td_travelrequestid|Travel Request|lookup / lookup|none / none|未声明 / 未声明|td_travelrequest|
+|td_category|Expense Category|picklist / picklist|none / none|-1 / 未声明|应用列|
+|td_amount|Amount|money / money|none / none|未声明 / 未声明|应用列|
+|td_expensedate|Expense Date|datetime / datetime|none / none|未声明 / 未声明|应用列|
+|td_receiptreference|Receipt Reference|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_sharepointitemid|SharePoint Item ID|int / int|none / none|未声明 / 未声明|应用列|
+|createdby|Created By|lookup / —|none / —|未声明 / —|系统维护|
+|createdon|Created On|datetime / —|none / —|未声明 / —|系统维护|
+|createdonbehalfby|Created By (Delegate)|lookup / —|none / —|未声明 / —|系统维护|
+|exchangerate|Exchange Rate|decimal / —|none / —|未声明 / —|系统维护|
+|importsequencenumber|Import Sequence Number|int / —|none / —|未声明 / —|系统维护|
+|modifiedby|Modified By|lookup / —|none / —|未声明 / —|系统维护|
+|modifiedon|Modified On|datetime / —|none / —|未声明 / —|系统维护|
+|modifiedonbehalfby|Modified By (Delegate)|lookup / —|none / —|未声明 / —|系统维护|
+|organizationid|Organization Id|lookup / —|none / —|未声明 / —|系统维护|
+|overriddencreatedon|Record Created On|datetime / —|none / —|未声明 / —|系统维护|
+|statecode|Status|state / —|systemrequired / —|未声明 / —|系统维护|
+|statuscode|Status Reason|status / —|none / —|未声明 / —|系统维护|
+|td_amount_base|Amount (Base)|money / —|none / —|未声明 / —|系统维护|
+|timezoneruleversionnumber|Time Zone Rule Version Number|int / —|none / —|未声明 / —|系统维护|
+|transactioncurrencyid|Currency|lookup / —|none / —|未声明 / —|系统维护|
+|utcconversiontimezonecode|UTC Conversion Time Zone Code|int / —|none / —|未声明 / —|系统维护|
+
+### td_travelpolicy · Travel Policy
+
+|逻辑名|显示名|导出类型 / 候选类型|必填级别（导出 / 候选）|默认值（导出 / 候选）|生成或关联|
+|---|---|---|---|---|---|
+|td_travelpolicyid|Travel Policy|primarykey / primarykey|systemrequired / systemrequired|未声明 / 未声明|PK · GUID|
+|td_name|Policy Name|nvarchar / nvarchar|required / required|未声明 / 未声明|应用列|
+|td_singleapprovalthreshold|Single Approval Threshold|money / money|none / none|未声明 / 未声明|应用列|
+|td_requestcap|Request Cap|money / money|none / none|未声明 / 未声明|应用列|
+|td_dailyhotelcap|Daily Hotel Cap|money / money|none / none|未声明 / 未声明|应用列|
+|td_effectivefrom|Effective From|datetime / datetime|none / none|未声明 / 未声明|应用列|
+|td_effectiveuntil|Effective Until|datetime / datetime|none / none|未声明 / 未声明|应用列|
+|td_departmentid|Department|lookup / lookup|none / none|未声明 / 未声明|td_department|
+|td_active|Active|bit / bit|none / none|-1 / -1|应用列|
+|createdby|Created By|lookup / —|none / —|未声明 / —|系统维护|
+|createdon|Created On|datetime / —|none / —|未声明 / —|系统维护|
+|createdonbehalfby|Created By (Delegate)|lookup / —|none / —|未声明 / —|系统维护|
+|exchangerate|Exchange Rate|decimal / —|none / —|未声明 / —|系统维护|
+|importsequencenumber|Import Sequence Number|int / —|none / —|未声明 / —|系统维护|
+|modifiedby|Modified By|lookup / —|none / —|未声明 / —|系统维护|
+|modifiedon|Modified On|datetime / —|none / —|未声明 / —|系统维护|
+|modifiedonbehalfby|Modified By (Delegate)|lookup / —|none / —|未声明 / —|系统维护|
+|organizationid|Organization Id|lookup / —|none / —|未声明 / —|系统维护|
+|overriddencreatedon|Record Created On|datetime / —|none / —|未声明 / —|系统维护|
+|statecode|Status|state / —|systemrequired / —|未声明 / —|系统维护|
+|statuscode|Status Reason|status / —|none / —|未声明 / —|系统维护|
+|td_dailyhotelcap_base|Daily Hotel Cap (Base)|money / —|none / —|未声明 / —|系统维护|
+|td_requestcap_base|Request Cap (Base)|money / —|none / —|未声明 / —|系统维护|
+|td_singleapprovalthreshold_base|Single Approval Threshold (Base)|money / —|none / —|未声明 / —|系统维护|
+|timezoneruleversionnumber|Time Zone Rule Version Number|int / —|none / —|未声明 / —|系统维护|
+|transactioncurrencyid|Currency|lookup / —|none / —|未声明 / —|系统维护|
+|utcconversiontimezonecode|UTC Conversion Time Zone Code|int / —|none / —|未声明 / —|系统维护|
+
+### td_travelrequest · Travel Request
+
+|逻辑名|显示名|导出类型 / 候选类型|必填级别（导出 / 候选）|默认值（导出 / 候选）|生成或关联|
+|---|---|---|---|---|---|
+|td_travelrequestid|Travel Request|primarykey / primarykey|systemrequired / systemrequired|未声明 / 未声明|PK · GUID|
+|td_name|Request Number|nvarchar / nvarchar|required / required|未声明 / 未声明|应用列|
+|td_employeeid|Employee|lookup / lookup|none / none|未声明 / 未声明|td_employee|
+|td_departmentid|Department|lookup / lookup|none / none|未声明 / 未声明|td_department|
+|td_destination|Destination|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_businesspurpose|Business Purpose|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_startdate|Start Date|datetime / datetime|none / none|未声明 / 未声明|应用列|
+|td_enddate|End Date|datetime / datetime|none / none|未声明 / 未声明|应用列|
+|td_estimatedamount|Estimated Amount|money / money|none / none|未声明 / 未声明|应用列|
+|td_policyid|Policy|lookup / lookup|none / none|未声明 / 未声明|td_travelpolicy|
+|td_status|Request Status|picklist / picklist|none / none|-1 / 未声明|应用列|
+|td_submissionversion|Submission Version|int / int|none / none|未声明 / 未声明|应用列|
+|td_idempotencykey|Idempotency Key|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_overbudget|Over Budget|bit / bit|none / none|-1 / -1|应用列|
+|td_returnreason|Return Reason|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|td_submittedon|Submitted On|datetime / datetime|none / none|未声明 / 未声明|应用列|
+|td_lastflowrunid|Last Flow Run ID|nvarchar / nvarchar|none / none|未声明 / 未声明|应用列|
+|createdby|Created By|lookup / —|none / —|未声明 / —|系统维护|
+|createdon|Created On|datetime / —|none / —|未声明 / —|系统维护|
+|createdonbehalfby|Created By (Delegate)|lookup / —|none / —|未声明 / —|系统维护|
+|exchangerate|Exchange Rate|decimal / —|none / —|未声明 / —|系统维护|
+|importsequencenumber|Import Sequence Number|int / —|none / —|未声明 / —|系统维护|
+|modifiedby|Modified By|lookup / —|none / —|未声明 / —|系统维护|
+|modifiedon|Modified On|datetime / —|none / —|未声明 / —|系统维护|
+|modifiedonbehalfby|Modified By (Delegate)|lookup / —|none / —|未声明 / —|系统维护|
+|organizationid|Organization Id|lookup / —|none / —|未声明 / —|系统维护|
+|overriddencreatedon|Record Created On|datetime / —|none / —|未声明 / —|系统维护|
+|statecode|Status|state / —|systemrequired / —|未声明 / —|系统维护|
+|statuscode|Status Reason|status / —|none / —|未声明 / —|系统维护|
+|td_estimatedamount_base|Estimated Amount (Base)|money / —|none / —|未声明 / —|系统维护|
+|timezoneruleversionnumber|Time Zone Rule Version Number|int / —|none / —|未声明 / —|系统维护|
+|transactioncurrencyid|Currency|lookup / —|none / —|未声明 / —|系统维护|
+|utcconversiontimezonecode|UTC Conversion Time Zone Code|int / —|none / —|未声明 / —|系统维护|
+
+## M3. 行版本、业务唯一性和安全边界
+
+- 业务状态 td_status 从 795710000 草稿起，依次为经理待办、财务待办、已通过、退回、拒绝、取消。td_submissionversion 由应用显式初始化 0，首次接受为 1。修改后重新提交产生新版本，旧决定不能覆盖新版本。候选 submitDraft 只接受首次草稿，历史退回分支单独验证。
+- 请求的 td_idempotencykey 是可读业务标识，不能单靠文本列保证唯一。operationId 使用请求 GUID、版本和操作名生成稳定主键。首版快照占用请求同值 GUID，经理和财务历史使用各自的操作主键。条件创建使用 `If-None-Match: *`。不宣称配置了新的 Dataverse Alternate Key。
+- `@odata.etag` 来自响应元数据。更新时原样发送 `If-Match`，412 表示重新读取并比较。不能在用户确认前自动换用新版本。锁定部门行只约束使用同一写入协议的事务。
+- 五张 UserOwned 表通过 ownerid 绑定 systemusers 或 teams。员工行属于对应真实账号，业务管理员只通过服务投影读取审计。systemuser 的 azureactivedirectoryobjectid、isdisabled、internalemailaddress、角色关联 roleid 和 transactioncurrencyid 均为平台依赖，未作为自定义字段重复创建。
+- td_newvalue 承载紧凑 JSON。key、requestId、version、status、channel、fingerprint 是幂等及快照字段。state 为 pending、unknown、retry、reconcile 或 sent，failures 从 0 起，nextRetry 为 UTC 或空，receipt 保存提供方运行标识，proof 为复核摘要。审批投影还包含 principal、approval、stage、environment、active、expires。不得把这些 JSON 键建成同名表列。td_action、td_oldvalue、td_actorobjectid、td_occurredon、td_correlationid 共同支持回溯。原流程的 td_flowrunid 与本地测试编号分开。
+- 恢复时通过 ManyToOneRelationships 查询导航名。员工的经理是同表自关联，先装载上级。申请依赖员工、部门和政策。费用、审批历史和关联审计依赖申请。SharePoint item ID 是外部整数标识，不是 Dataverse Lookup。先重建受限文件，再写新 ID。
+
+下方历史字典保留选择值、长度、精度、显示名、真实错误和权限复核记录。
+
+## Historical engineering record · earlier revisions
+
+Read the dated sections below as checkpoints. The numbered walkthrough above and the two current matrices take precedence for deployment status.
+
+## Final notification reconciliation
+
+The private record connects the request GUID and submission audit primary key to the versioned pending-stage intent, payload digest, Message-ID digest and UTC header times. The SQLite history contains queued, attempted and received in order with exactly one attempted row. The negative test inserted no event. Dataverse contains the pre-existing submission snapshot. The web receipt lives in the protected ledger. Delivery does not advance business status or imply a manager decision.
+
+## Mapping delta and mail custody
+
+The two requests use one QA Employee. An enabled current systemuser matched its existing email and PAC operator ID. Only the employee directory object field changed. Direct readback returned one row with unchanged Employee role and department. Manager and Finance still lack independent principals. The earlier null-object diagnostic below predates this correction. A mapped operator cannot count as four test identities.
+
+The private operator ledger uses a primary key over intent and step. Intent binds request, version and pending stage. The digest binds the generated subject and body. BEGIN IMMEDIATE serializes competing attempts. This SQLite record links to the request and its original Dataverse submission audit. It does not assert a new Dataverse notification event, Flow run or connector delivery.
+
+## Live mapping diagnostics
+
+For the two scoped requests, direct null-filter queries confirmed empty td_employee.td_entraidobjectid, td_employee.td_managerid and td_department.td_financeapproverobjectid. Both requests share the affected mapping. The current decisions do not require Finance. The missing employee identity and manager prevent independent routing. In a new approved environment verify the manager lookup, active status, resource-tenant object IDs and least-privilege assignments independently before a new submission. No identity was inferred from a display name.
+
+The source snapshot keys v, a, t, c, b, u, e, o and f mean draft version, estimate, threshold, cap, budget, committed amount, expense total, over-budget flag and finance-required flag. The old value binds policy ID, start date, inclusive end date and active flag. Treat the audit value as historical text, even if its JSON is malformed.
+
+## Independent target and operation contract
+
+All 66 selected business field names matched the exported XML. The Finance Approver Object ID is on Department. The employee lookup follows Manager to the assigned employee's Entra Object ID. Enforce uniqueness of the resource tenant object ID and reject blank or inactive mappings. The approval service must check an active, unexpired assignment for request, version, stage, principal and environment on every read. Limit list output to ID, status, version and amount. Native Approvals owns decisions.
+
+The exported policy money columns cap at USD 1,000,000,000. The candidate takes integer cents up to 100,000,000,000. The read/limits pair preserves name, dates, active state and hotel cap from a matching version. The create audit now includes the generated policy ID. The old and new audit values each have a 2,000-character maximum. Reject oversized serialized events before deployment and verify transaction rollback.
+
+Use a separate persisted intent for pending-status notices. The authorized webmail attempt was tracked privately outside Dataverse. Never conflate this with the historical personal connector queue or a terminal decision. See [acceptance](TESTING_ACCEPTANCE_GUIDE.md).
+
 Generated from the version-controlled Solution entity XML. These are source definitions; cloud metadata can differ. The seven current tables are organization-owned.
 
 ## td_approvalrecord
 
-| Logical field | Display label | Type | Required |
-|---|---|---|---|
-| "td_approvalrecordid" | Approval Record | primarykey | systemrequired |
-| "td_name" | Approval Number | nvarchar | required |
-| "td_travelrequestid" | Travel Request | lookup | none |
-| "td_stage" | Approval Stage | picklist | none |
-| "td_decision" | Decision | picklist | none |
-| "td_approverobjectid" | Approver Object ID | nvarchar | none |
-| "td_approvedat" | Approved At | datetime | none |
-| "td_comment" | Comment | nvarchar | none |
-| "td_durationminutes" | Duration Minutes | int | none |
+| Logical field | Display label | Type | Required | Source constraint or reference |
+|---|---|---|---|---|
+| "td_approvalrecordid" | Approval Record | primarykey | systemrequired | Unique GUID |
+| "td_name" | Approval Number | nvarchar | required | MaxLength 40, Format text |
+| "td_travelrequestid" | Travel Request | lookup | none | Lookup to td_travelrequest |
+| "td_stage" | Approval Stage | picklist | none | 795710200 Manager, 795710201 Finance |
+| "td_decision" | Decision | picklist | none | 795710300 Pending, 795710301 Approved, 795710302 Returned, 795710303 Rejected |
+| "td_approverobjectid" | Approver Object ID | nvarchar | none | MaxLength 100, Format text |
+| "td_approvedat" | Approved At | datetime | none | Service decision timestamp |
+| "td_comment" | Comment | nvarchar | none | MaxLength 1000, Format text |
+| "td_durationminutes" | Duration Minutes | int | none | Whole minutes, validate nonnegative |
 
 ## td_auditlog
 
-| Logical field | Display label | Type | Required |
-|---|---|---|---|
-| "td_auditlogid" | Audit Log | primarykey | systemrequired |
-| "td_name" | Event Name | nvarchar | required |
-| "td_travelrequestid" | Travel Request | lookup | none |
-| "td_actorobjectid" | Actor Object ID | nvarchar | none |
-| "td_action" | Action | nvarchar | none |
-| "td_oldvalue" | Old Value | nvarchar | none |
-| "td_newvalue" | New Value | nvarchar | none |
-| "td_correlationid" | Correlation ID | nvarchar | none |
-| "td_flowrunid" | Flow Run ID | nvarchar | none |
-| "td_occurredon" | Occurred On | datetime | none |
-| "td_severity" | Severity | picklist | none |
+| Logical field | Display label | Type | Required | Source constraint or reference |
+|---|---|---|---|---|
+| "td_auditlogid" | Audit Log | primarykey | systemrequired | Unique GUID |
+| "td_name" | Event Name | nvarchar | required | MaxLength 120, Format text |
+| "td_travelrequestid" | Travel Request | lookup | none | Lookup to td_travelrequest |
+| "td_actorobjectid" | Actor Object ID | nvarchar | none | MaxLength 100, Format text |
+| "td_action" | Action | nvarchar | none | MaxLength 100, Format text |
+| "td_oldvalue" | Old Value | nvarchar | none | MaxLength 2000, Format text |
+| "td_newvalue" | New Value | nvarchar | none | MaxLength 2000, Format text |
+| "td_correlationid" | Correlation ID | nvarchar | none | MaxLength 100, Format text |
+| "td_flowrunid" | Flow Run ID | nvarchar | none | MaxLength 100, Format text |
+| "td_occurredon" | Occurred On | datetime | none | Persist event time in UTC |
+| "td_severity" | Severity | picklist | none | 795710400 Information, 795710401 Warning, 795710402 Error, 795710403 Security |
 
 ## td_department
 
-| Logical field | Display label | Type | Required |
-|---|---|---|---|
-| "td_departmentid" | Department | primarykey | systemrequired |
-| "td_name" | Department Name | nvarchar | required |
-| "td_code" | Department Code | nvarchar | none |
-| "td_annualbudget" | Annual Travel Budget | money | none |
-| "td_financeapproverobjectid" | Finance Approver Object ID | nvarchar | none |
+| Logical field | Display label | Type | Required | Source constraint or reference |
+|---|---|---|---|---|
+| "td_departmentid" | Department | primarykey | systemrequired | Unique GUID |
+| "td_name" | Department Name | nvarchar | required | MaxLength 100, Format text |
+| "td_code" | Department Code | nvarchar | none | MaxLength 20, Format text |
+| "td_annualbudget" | Annual Travel Budget | money | none | Precision 2, Check currency before aggregation |
+| "td_financeapproverobjectid" | Finance Approver Object ID | nvarchar | none | MaxLength 100, Format text |
 
 ## td_employee
 
-| Logical field | Display label | Type | Required |
-|---|---|---|---|
-| "td_employeeid" | Employee | primarykey | systemrequired |
-| "td_name" | Employee Name | nvarchar | required |
-| "td_email" | Work Email | nvarchar | none |
-| "td_entraidobjectid" | Entra Object ID | nvarchar | none |
-| "td_role" | Application Role | nvarchar | none |
-| "td_departmentid" | Department | lookup | none |
-| "td_managerid" | Manager | lookup | none |
+| Logical field | Display label | Type | Required | Source constraint or reference |
+|---|---|---|---|---|
+| "td_employeeid" | Employee | primarykey | systemrequired | Unique GUID |
+| "td_name" | Employee Name | nvarchar | required | MaxLength 150, Format text |
+| "td_email" | Work Email | nvarchar | none | MaxLength 255, Format text |
+| "td_entraidobjectid" | Entra Object ID | nvarchar | none | MaxLength 100, Format text |
+| "td_role" | Application Role | nvarchar | none | MaxLength 30, Format text |
+| "td_departmentid" | Department | lookup | none | Lookup to td_department |
+| "td_managerid" | Manager | lookup | none | Lookup to td_employee |
 
 ## td_expenseitem
 
-| Logical field | Display label | Type | Required |
-|---|---|---|---|
-| "td_expenseitemid" | Expense Item | primarykey | systemrequired |
-| "td_name" | Expense Description | nvarchar | required |
-| "td_travelrequestid" | Travel Request | lookup | none |
-| "td_category" | Expense Category | picklist | none |
-| "td_amount" | Amount | money | none |
-| "td_expensedate" | Expense Date | datetime | none |
-| "td_receiptreference" | Receipt Reference | nvarchar | none |
-| "td_sharepointitemid" | SharePoint Item ID | int | none |
+| Logical field | Display label | Type | Required | Source constraint or reference |
+|---|---|---|---|---|
+| "td_expenseitemid" | Expense Item | primarykey | systemrequired | Unique GUID |
+| "td_name" | Expense Description | nvarchar | required | MaxLength 200, Format text |
+| "td_travelrequestid" | Travel Request | lookup | none | Lookup to td_travelrequest |
+| "td_category" | Expense Category | picklist | none | 795710100 Air, 795710101 Rail, 795710102 Hotel, 795710103 Ground, 795710104 Meals, 795710105 Other |
+| "td_amount" | Amount | money | none | Precision 2, Check currency before aggregation |
+| "td_expensedate" | Expense Date | datetime | none | Expense date required by QA form |
+| "td_receiptreference" | Receipt Reference | nvarchar | none | MaxLength 200, Format text |
+| "td_sharepointitemid" | SharePoint Item ID | int | none | Positive integer, validate parent and library |
 
 ## td_travelpolicy
 
-| Logical field | Display label | Type | Required |
-|---|---|---|---|
-| "td_travelpolicyid" | Travel Policy | primarykey | systemrequired |
-| "td_name" | Policy Name | nvarchar | required |
-| "td_singleapprovalthreshold" | Single Approval Threshold | money | none |
-| "td_requestcap" | Request Cap | money | none |
-| "td_dailyhotelcap" | Daily Hotel Cap | money | none |
-| "td_effectivefrom" | Effective From | datetime | none |
-| "td_effectiveuntil" | Effective Until | datetime | none |
-| "td_departmentid" | Department | lookup | none |
-| "td_active" | Active | bit | none |
+| Logical field | Display label | Type | Required | Source constraint or reference |
+|---|---|---|---|---|
+| "td_travelpolicyid" | Travel Policy | primarykey | systemrequired | Unique GUID |
+| "td_name" | Policy Name | nvarchar | required | MaxLength 120, Format text |
+| "td_singleapprovalthreshold" | Single Approval Threshold | money | none | Precision 2, Check currency before aggregation |
+| "td_requestcap" | Request Cap | money | none | Precision 2, Check currency before aggregation |
+| "td_dailyhotelcap" | Daily Hotel Cap | money | none | Precision 2, Check currency before aggregation |
+| "td_effectivefrom" | Effective From | datetime | none | Inclusive policy start |
+| "td_effectiveuntil" | Effective Until | datetime | none | Inclusive policy end, blank means open-ended |
+| "td_departmentid" | Department | lookup | none | Lookup to td_department |
+| "td_active" | Active | bit | none | 0 No, 1 Yes |
 
 ## td_travelrequest
 
-| Logical field | Display label | Type | Required |
-|---|---|---|---|
-| "td_travelrequestid" | Travel Request | primarykey | systemrequired |
-| "td_name" | Request Number | nvarchar | required |
-| "td_employeeid" | Employee | lookup | none |
-| "td_departmentid" | Department | lookup | none |
-| "td_destination" | Destination | nvarchar | none |
-| "td_businesspurpose" | Business Purpose | nvarchar | none |
-| "td_startdate" | Start Date | datetime | none |
-| "td_enddate" | End Date | datetime | none |
-| "td_estimatedamount" | Estimated Amount | money | none |
-| "td_policyid" | Policy Snapshot Source | lookup | none |
-| "td_status" | Request Status | picklist | none |
-| "td_submissionversion" | Submission Version | int | none |
-| "td_idempotencykey" | Idempotency Key | nvarchar | none |
-| "td_overbudget" | Over Budget | bit | none |
-| "td_returnreason" | Return Reason | nvarchar | none |
-| "td_submittedon" | Submitted On | datetime | none |
-| "td_lastflowrunid" | Last Flow Run ID | nvarchar | none |
+| Logical field | Display label | Type | Required | Source constraint or reference |
+|---|---|---|---|---|
+| "td_travelrequestid" | Travel Request | primarykey | systemrequired | Unique GUID |
+| "td_name" | Request Number | nvarchar | required | MaxLength 30, Format text |
+| "td_employeeid" | Employee | lookup | none | Lookup to td_employee |
+| "td_departmentid" | Department | lookup | none | Lookup to td_department |
+| "td_destination" | Destination | nvarchar | none | MaxLength 150, Format text |
+| "td_businesspurpose" | Business Purpose | nvarchar | none | MaxLength 500, Format text |
+| "td_startdate" | Start Date | datetime | none | Must be on or before end |
+| "td_enddate" | End Date | datetime | none | Must be on or after start |
+| "td_estimatedamount" | Estimated Amount | money | none | Precision 2, Check currency before aggregation |
+| "td_policyid" | Policy Snapshot Source | lookup | none | Lookup to td_travelpolicy |
+| "td_status" | Request Status | picklist | none | 795710000 Draft, 795710001 Pending Manager, 795710002 Pending Finance, 795710003 Approved, 795710004 Returned, 795710005 Rejected, 795710006 Cancelled |
+| "td_submissionversion" | Submission Version | int | none | Draft 0, increment once per accepted submission |
+| "td_idempotencykey" | Idempotency Key | nvarchar | none | MaxLength 100, Format text |
+| "td_overbudget" | Over Budget | bit | none | 0 No, 1 Yes |
+| "td_returnreason" | Return Reason | nvarchar | none | MaxLength 500, Format text |
+| "td_submittedon" | Submitted On | datetime | none | Submission timestamp. Keep blank for a new unsubmitted draft. |
+| "td_lastflowrunid" | Last Flow Run ID | nvarchar | none | MaxLength 100, Format text |
 
 ## Ownership and access
 
@@ -197,3 +462,79 @@ pac solution unpack --zipfile $readback --folder $inspect
 The exported pilot has user or team ownership for employees, requests, expenses, approvals and audit events. Departments and policies remain organization-owned. All 33 requested privileges on pilot tables matched. The service ignored the unmanaged inheritance flag. Each exported role additionally had Global privileges for CreateSharePointData, ReadSharePointData, ReadSharePointDocument and WriteSharePointData. Both user and team assignment queries returned no rows. Hold assignments until the administrator has reviewed these extra privileges, file permissions and cumulative grants. These privileges alone do not establish access to a file.
 
 In Power Platform admin center → Manage → Environments → select the test environment → Settings → Users + permissions, inspect Users, Teams and Security roles. Use four separately licensed test accounts without inherited administrator access. Record effective rights after each role assignment. In a dedicated multi-user sandbox, use an owner team for immutable decisions and restricted audit rows. Give a manager time-limited read access to the assigned case and its children. Grant Finance the same scope only when routed. Revoke case shares when the stage closes. Restrict direct edits to draft data by server-side validation of status and owner changes. Enforce approval through the authorized service. Mirror grants and revocations in the document library. Verify denied direct record and file URLs with an unrelated employee before any migration. The original organization-owned tables remain unchanged.
+
+## Security acceptance gate
+
+The December 22 export matched seven ownership settings and all 33 requested pilot grants. Each role also contained Global prvCreateSharePointData, prvReadSharePointData, prvReadSharePointDocument and prvWriteSharePointData. No direct or team assignment was returned. The pilot has not been approved for use.
+
+Run the following after an administrator checks the four roles in Power Platform admin center → Manage → Environments → Settings → Users + permissions → Security roles. In a separate disposable test environment remove unneeded document integration privileges from the pilot role copies. Re-export and inspect effective rights, including group teams and default roles. If the platform reintroduces a dependency, keep assignment on hold. Verify SharePoint library inheritance, item-specific grants, sharing links and revocation independently. Never broaden an unrelated role.
+
+```powershell
+pac solution export --name TravelDeskQASecurityPilot --path $pilotZip
+pac solution unpack --zipfile $pilotZip --folder $pilot
+python -B scripts/verify-qa-security.py $pilot "$private/systemuserroles.log" "$private/teamroles.log"
+```
+
+Use two separate FetchXML queries with the following join. Replace systemuserroles with teamroles for the second query. Record the signed-in environment in both logs. The script expects the observed PAC English no-results output and holds on a mismatch. It checks the unassigned pilot before controlled testing. Once assignments are approved use a separate positive allowlist and check actual access.
+
+```xml
+<fetch><entity name="role"><attribute name="name"/>
+<filter><condition attribute="name" operator="begins-with" value="Travel Desk QA Security "/></filter>
+<link-entity name="systemuserroles" from="roleid" to="roleid" link-type="inner"/>
+</entity></fetch>
+```
+
+| Subject | Required server capability | Required denial |
+|---|---|---|
+| Employee | Read own requests and write own version-zero drafts through a guarded operation | Another owner, stage changes, reassignment and another user's receipt |
+| Manager | Read only actively assigned requests and decide through native approval | Unassigned request, Finance action, decision after grant revocation |
+| Finance | Read routed request during Finance stage | Manager stage or unassigned request |
+| Administrator | Maintain policies with validation and read authorized audit events | Editing immutable events or deciding on behalf of someone else |
+
+A Basic write grant does not enforce a draft-only condition. Before enabling assignments register a synchronous server-side check on create and update, validate the preimage owner and state, allowlist editable columns, enforce the caller's mapping and reject direct state, approval, parent, version and owner changes. Use a separate controlled service operation for transitions. Copy related rows to the new ownership model in parent-first order, validate lookup counts, then reconcile effective access before cutover. Existing apps still use the original tables.
+
+## Durable queue and evidence
+
+The isolated pilot writes append-only td_auditlog records under a fresh correlation. td_auditlogid uniquely identifies the queue, claim, retry, restored prerequisite, internal receipt, completion and duplicate audit. td_flowrunid links the six worker events to the first and second runs. The pending seed is immutable. Resolve its effective state from receipt and completion records. Never treat that test receipt as an Outlook delivery. Persistent external dispatch must retain provider identifiers, operator decisions and reconciliation time separately. Original QA notification intent is unchanged.
+
+## Access contract for implementation review
+
+The local [access contract](../scripts/qa-access-contract.mjs) and [negative fixtures](../tests/qa-access-contract.mjs) exercise four role branches with fabricated inputs. None of these fixtures is a signed-in user. The pilot is deliberately unassigned. Run node --test tests/qa-access-contract.mjs. Never evaluate this function in Canvas as the sole authorization check.
+
+For the server adapter resolve the authenticated principal and environment independently of request input. Fetch the employee, department, active assignment, current decision version, expiry and item ACL under the authorized service scope. Call authorizeCase for direct request reads, expense writes and the native approval handoff. Always validate the specific parent on writes. Pass authorizeReceipt the library allowlist and the current user's item grant obtained from the file service. Do not trust a client-supplied link, owner or role. Deny if the assignment expires, the user is the claimant or the file identity is missing.
+
+For policy changes the server must acquire the department lock, reread the row and compare the observed ETag inside the transaction. Supply a complete department projection and currency values converted to integer minor units. validatePolicyWrite returns VALIDATED for an eligible command. Persist only the allowlisted business fields. Generate primary IDs on the server, keep the identity and department immutable, write a before/after event and commit together. VALIDATED alone does not mean the operation committed. Return the new version or an explicit conflict and require the client to reload before retrying.
+## December 22 follow-up | Identity and delivery boundaries
+
+The tenant invitation screen allowed non-admin inviters and any domain. The Guest Inviter role showed zero assignments. Domain eligibility alone gives no Dataverse access. The environment reported `restrictGuestUserAccess = Yes`. No guests were invited, roles assigned or tenant settings changed. The four proposed email addresses are deliberately absent from the public model. Resolve by immutable resource-tenant object ID. The current Canvas email lookup is insufficient for B2B aliases.
+
+For each principal record the invitation redemption, active license, enabled environment user, tenant object ID, department, approved business role, allowed rows and separate receipt-library grants in protected evidence. Check direct and team grants. All four unassigned pilot roles have four extra Global privileges for SharePoint data create, read and write and document read. An administrator must review effective access before use. Keep the business Administrator separate from tenant administration.
+
+Each QA mail run links one correlation ID to unique audit primary keys. The queue name includes the queue GUID because importing a reused primary name merged an older synthetic row. The original queue fields were restored from its private snapshot and both rows read back independently. The intervening modification remains part of the incident history. Prefer conditional create and verify both key and correlation before activation. Distinguish pre-dispatch retry, connector acceptance, recipient receipt, ambiguous-send hold and suppressed duplicate. The mail body contains only synthetic literals. Neither recipient nor connector metadata belongs in the public source.
+### Runtime schema distinction
+
+The legacy td_travelrequest table returned a missing attribute error for ownerid. The v19 service checks the server-created timestamp and creator plus the authenticated principal and mapped QA department. Its authorization scope is narrower than all employees, and its checks cannot protect direct table reads. Keep the user-owned pilot and legacy table distinct. Before sharing, migrate to approved user-owned storage, validate the effective user and team grants, and repeat record and file denial tests.
+
+
+## Recovery inventory and relationships
+
+[Restoration instructions](TRAVEL_DESK_RECOVERY.md) cover the separate 66-field business extraction. The full column, key and relationship definitions reside in the unpacked entity XML. Keep those distinct from the selected business values. Department 3, Employee 4, Travel Policy 2, Travel Request 24, Expense Item 509, Approval Record 11 and Audit Log 55 total 608. The 609 populated lookup edges replayed with foreign keys enabled. Twelve repeated audit names make name-based merge unsafe.
+
+Keep td_lastflowrunid as historical evidence, remap td_financeapproverobjectid to the authorized destination identity, and translate td_sharepointitemid through the receipt manifest. Use GUIDs to retain parent and snapshot relationships. Source and target owners, row versions and system audit metadata cannot be inferred from names. The empty pilot has five user-owned and two organization-owned tables. Recheck effective roles, teams and each of prvCreateSharePointData, prvReadSharePointData, prvReadSharePointDocument and prvWriteSharePointData at Global depth before assigning any role.
+
+## Clean target projection and technical revision
+
+[Technical matrix](TECHNICAL_COMPLETENESS.md) records the local boundary. There are no new columns on the preserved tenant. The clean solution retains td_ logical names on a **fresh** target. Five transactional tables are UserOwned. Department and policy are organization-owned references in a dedicated synthetic scope.
+
+| Principal | Direct table rights in the candidate | Service-only operation |
+|---|---|---|
+| Employee | Own employee Read and AppendTo, request Create, Read, Append and AppendTo, expense Create, Read, Write and Append, department and policy Read and AppendTo | Validated submission and locked transition |
+| Manager | Own employee Read | Current assigned manager projection and native link |
+| Finance | Own employee Read | Current assigned finance projection and native link |
+| Business Admin | Own employee Read | Scoped policy and route writes, audit projection and guarded recovery |
+
+Assign each employee mapping to its real user. Keep drafts and expenses owned by that employee. Use a dedicated non-interactive Owner Team for protected service records. User roles get no membership there. Prefer no broad record sharing. If an approved Access Team is needed, use a per-request read-only template and expire membership at decision, version change, reassignment or timeout. Evaluate inherited and team rights before sharing. Four extra SharePoint privileges on the previous pilot remain a hold. The new item ACL planner produces item-specific review paths only. Require a fresh restricted library, unique item permissions, a vetted read role, no anonymous links and revocation of previous item grants. Do not apply the plan to an existing shared library.
+
+QA_ROUTE_UPDATE stores the previous mapping and the new employee, manager and department finance identities. The employee and department row versions and the manager row are checked in one change set. QA_SUBMITTED and the v1 snapshot use the request GUID for correlation. Policy writes use the policy GUID and a separately verified audit GUID. QA_NATIVE_ASSIGNMENT is a versioned projection. QA_ASSIGNED and QA_UNASSIGNED retain the transition. QA_RESUME_CLAIM is separate from the authoritative approval claim. An ambiguous handoff remains reserved.
+
+QA_DISPATCH is a mutable queue head, distinct from earlier immutable QA_NOTIFICATION_QUEUE records. A foreign row at the same key stops processing. The pending stage key includes request, version and stage. Terminal outcomes share one operation ID per version. The compact state contains key, requestId, version, status, channel, fingerprint, failures, nextRetry, state and optional receipt or proof. A separate audit insert accompanies each change in the same Dataverse change set. Restrict audit writes to the host. Never store a mailbox token or raw message in the queue. Confirm actual text limits and optimistic concurrency in the target before enabling it.
