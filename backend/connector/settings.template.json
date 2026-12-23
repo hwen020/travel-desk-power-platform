@@ -1,0 +1,15 @@
+{
+  "EnvironmentVariables": [
+    {
+      "SchemaName": "td_QAServiceOrigin",
+      "Value": "https://replace.invalid"
+    }
+  ],
+  "ConnectionReferences": [
+    {
+      "LogicalName": "td_TravelDeskQAService",
+      "ConnectionId": "CONNECTION_ID",
+      "ConnectorId": "/providers/Microsoft.PowerApps/apis/CUSTOM_CONNECTOR_ID"
+    }
+  ]
+}

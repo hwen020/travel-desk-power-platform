@@ -1,0 +1,8 @@
+.env*
+*.lock
+*.state*
+*.local.json
+settings.json
+scope.json
+private/
+node_modules/

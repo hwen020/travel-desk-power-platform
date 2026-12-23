@@ -1,5 +1,77 @@
 # Data Model Guide
 
+## M10. 独立数据库模型
+
+desk schema 的 version 表记录版本 2。时间按 UTC 备份，金额用整数美分。以下字段细节以 001.sql 和 002.sql 为准。
+
+|表|键与列|约束和访问|
+|---|---|---|
+|accounts|id、唯一 login、verifier、role、enabled、role_enabled、dept、manager|随机盐 scrypt，经理自引用。业务管理员只能启停预置非管理员资格|
+|sessions|token 摘要、person、expires|8 小时有效，撤销时删除，恢复不迁移|
+|departments|id、budget、finance|按出发年复查，同部门写入串行|
+|policies|id、dept、rev、data|部门与名称唯一，含金额、阈值、有效期、启用状态|
+|trips|id、owner_id、dept、destination、purpose、starts、ends、amount、status、version、rev、snapshot、updated|客户端 rev 等价条件版本，version 仅提交递增。snapshot 保存占用、阈值及财务分支|
+|expenses|id、trip、label、amount、receipt|父级授权后按文件请求，凭证为 base64，非公开链接|
+|tasks|id、trip、version、stage、assignee、assigned、outcome、note、decided|申请版本阶段唯一，未决且本人受派才能决策|
+|audit|id、at、actor、kind、subject、detail|记录申请快照、政策、权限、失败和重试。应用账号不能更新旧审计|
+|replay|actor、key、digest、result|主体与键唯一，同键不同载荷拒绝|
+|outbox|id、recipient、event、body、state、failures、due|收件人和事件唯一，FOR UPDATE SKIP LOCKED 认领|
+|inbox|id、recipient、body、delivered|主键引用 outbox，同事务写入后标记 sent|
+
+审批平均耗时取已有 assigned 和 decided 的批准任务。旧任务缺少创建时间时不补造。总额按已提交申请的当前值汇总，合规率仅指未超预算占比。部门总览为跨年度，年度预算按出发年度分别执行。当前为服务端记录访问控制，未声称数据库 RLS。
+
+---
+
+## M9. 后端持久状态与微软数据边界
+
+|对象|键、字段与约束|写入者及用途|
+|---|---|---|
+|keys|调用者、角色及幂等键的 SHA-256 索引，digest、correlation、value|服务先保存意图，已知成功重放结果。无键时按规范化请求计算。需要区分两次有意的相同操作时提供独立 Idempotency-Key|
+|jobs|key、request、version、stage、principal、environment、etag、approval、phase、attempted、expires、failures、next、outcome、history|服务端轮询，毫秒时间值。环境标识用于上游，读取授权投影时换为 Dataverse 组织标识|
+|roles / grants|申请 id、subject、role、previous、etag、status、proof，授权按对象 ID 取值|本人申请，已配置的管理员处理，不支持授予 Administrator，既有环境角色仍须验证|
+|enrolled / log|授权进入轮询的申请 ID 列表及时间、事件、键、状态|限单实例私有文件，日志不含访问令牌。需由宿主限制读取和留存时长|
+|模拟数据|tables、native、ids、cfg|仅 synthetic。真实模式不将模拟身份加载到机构配置|
+
+角色审核通过使用 td_employee.td_role 的 ETag 条件更新与 QA_ROLE_GRANTED 审计。审批写回把 td_travelrequest.td_status、唯一 td_approvalrecord、QA_NATIVE_DECISION 放入同一批事务。原生任务 ID 与版本记录在 td_comment 及审计。经理通过时复核提交快照金额和财务标记。未新增真实 Dataverse 表。
+
+---
+
+## M8. 业务角色的管理边界
+
+`td_employee.td_role` 为可选文本，最大长度 30。当前应用按工作邮箱查活动员工，候选服务还要匹配 Entra 对象 ID、活动状态、允许名单与业务角色。本次仅查到 Employee。Dataverse System Administrator 是环境权限。Travel Desk Scoped Admin 对员工表仅有基本读取。configure 维护员工标识、部门、经理及部门财务审批人，不授予角色。
+
+未查到已授权的角色管理页面、本人委托或指定管理人。应由获委托的业务数据管理方配置隔离测试员工，由服务负责人核对 cfg.actor 与授权名单，保存授权及撤销记录。当前不能以开发者自批替代该委托。未证实必须由学校全局管理员办理。
+
+---
+
+## M7. 合成角色与真实响应人
+
+|关联|两笔实测值或约束|后续使用|
+|---|---|---|
+|td_employee.td_role / td_entraidobjectid|Employee 与合法操作者绑定|不可改为 Administrator 以解锁页面|
+|td_managerid / td_financeapproverobjectid|均空，保持原状|种子 synthetic 对象不得用于正式路由|
+|td_travelrequest.td_status / td_submissionversion|两笔 Approved，版本仍为 1|禁止触发相同提交|
+|td_lastflowrunid|每笔对应自己的原生审批运行|连接认领、决定和最终审核|
+|td_approvalrecordid / td_approverobjectid|按请求、版本、阶段计算唯一键，响应人来自原生输出|有且仅有一条 Manager Approved|
+|QA_NOTIFICATION_QUEUE|确定性键，每笔一条 held|恢复时禁止自动投递|
+
+学校租户管理员负责租户策略。环境访问及 Dataverse System Administrator 负责平台资源。Travel Desk Administrator 依据应用映射和服务端角色决定写政策的资格。三者分开核实。
+
+---
+
+## M6. 属性差集与实测队列
+
+逐表解析历史 Entity.xml 的 LogicalName，与 schema.json 及候选实体逐集合比较。七表都满足恢复字段集合等于候选显式字段集合，且均属于原导出。逐表差额为审批 13、审计 13、部门 16、员工 13、费用 16、政策 18、申请 16。
+
+|属性来源|数量|恢复处理|
+|---|---:|---|
+|七表共有的创建修改及代理、组织、导入、时间、状态属性|7 × 13 = 91|平台重建。statecode 和 statuscode 不代表业务审批状态|
+|四个金额表的 transactioncurrencyid 与 exchangerate|4 × 2 = 8|按 ISO 币种映射目标 Lookup，汇率由目标计算|
+|年度预算、费用、酒店上限、申请上限、审批阈值、估算额的 _base|6|不写入换算列|
+|显式字段|66|按 M2 类型、必填及关系恢复。合计 171|
+
+本次沿用 td_auditlog，未加实体。td_auditlogid 为确定性 GUID 主键，td_correlationid 指向申请，td_action 区分 QUEUE、HELD、RECHECK、VERIFIED、CLAIM、ACCEPTED、DUPLICATE 等前缀为 QA_SNAPSHOT_ 的事件。td_newvalue 在队列行保存合成正文，其余成功事件引用队列键。td_flowrunid 关联运行。Message-ID 的 SHA-256 只进入保护索引，未写入 Dataverse。队列不是审批任务。
+
 ## M1. 从导出文件核对模型
 
 本节逐项解析原环境受保护的 TravelDeskPowerPlatform 非托管导出、恢复字典和本地 TravelDeskScopedQA 的七份 Entity.xml。云端列指历史导出时可见的定义，不能推断当前环境全部系统列。独立安全试点的 td_qasec 前缀属于另一套空表，不合并计数。只有在新环境首次创建时才选择所有权。

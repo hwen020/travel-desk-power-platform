@@ -1,0 +1,191 @@
+{
+  "methods": [
+    "POST /travel-qa/approvals/create",
+    "POST /travel-qa/approvals/lookup"
+  ],
+  "request": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "key",
+      "request",
+      "version",
+      "stage",
+      "principal",
+      "environment",
+      "etag",
+      "notify"
+    ],
+    "properties": {
+      "key": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+      },
+      "request": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "stage": {
+        "enum": [
+          "Manager",
+          "Finance"
+        ]
+      },
+      "principal": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+      },
+      "environment": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+      },
+      "etag": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "notify": {
+        "const": false
+      }
+    }
+  },
+  "response": {
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "request",
+          "version",
+          "stage",
+          "principal",
+          "environment",
+          "etag",
+          "notify",
+          "approval",
+          "status",
+          "expires"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "request": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "stage": {
+            "enum": [
+              "Manager",
+              "Finance"
+            ]
+          },
+          "principal": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "environment": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "etag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "notify": {
+            "const": false
+          },
+          "approval": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "status": {
+            "const": "Pending"
+          },
+          "expires": {
+            "type": "integer"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "request",
+          "version",
+          "stage",
+          "principal",
+          "environment",
+          "etag",
+          "notify",
+          "approval",
+          "status",
+          "responder"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "request": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "stage": {
+            "enum": [
+              "Manager",
+              "Finance"
+            ]
+          },
+          "principal": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "environment": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "etag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "notify": {
+            "const": false
+          },
+          "approval": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "status": {
+            "enum": [
+              "Approve",
+              "Return",
+              "Reject"
+            ]
+          },
+          "responder": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          }
+        }
+      }
+    ]
+  }
+}

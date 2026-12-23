@@ -1,5 +1,46 @@
 # Travel Desk recovery runbook · 22 December 2026
 
+**Windows deployment update.** [One-click start, stop and isolation checks](LOCAL_LAUNCH.md). Stop only launcher-owned processes. Keep credentials and restore snapshots outside the public release.
+
+## R10. PostgreSQL 恢复顺序
+
+1. 先停止写入，记录目标库与源版本。保护 TD_HOME。执行 `node backend/standalone/manage.mjs backup td_lab local.json`。REPEATABLE READ 导出十张业务表，含账号验证摘要与合成附件，排除会话。快照和校验文件均须受保护。不要将其加入 Git。凭据单独保管。
+2. 在已初始化的独立集群运行 `node backend/standalone/manage.mjs restore td_rehearsal_target local.json`，再执行 `node backend/standalone/manage.mjs verify td_rehearsal_target local.json`。本次恢复使用同一 PostgreSQL 集群的不同数据库，未验证跨主机迁移。若迁移到新主机，先按 D10 初始化独立集群，安装兼容版本，离线安全传递快照和校验文件。不要复制 live 数据目录。
+3. 用事务恢复 schema、账号、部门、政策、申请、费用、任务、审计、幂等及通知，保留 UUID 和外键。先核验再启动服务，登录会改变审计。目标库通过 TD_DATABASE 选择。重新登录后检查分配、待办、通知、合成附件、报表与权限。外部邮箱不参与。
+4. 若迁移失败先保留诊断，切回未改动源库。仅在确认演练目标可丢弃后，将 TD_ROLLBACK 设为该 td_rehearsal_ 库的完整名称，执行 `node backend/standalone/manage.mjs down <演练库名>` 清空 desk schema。随后 `node backend/standalone/manage.mjs reload <演练库名> local.json` 再校验。禁止对源库执行。演练记录 recovered.log、postrestart.log、postcheck.log。
+5. 进程离线不消费通知。恢复后按 due 继续。连续失败三次后进入 reconcile，排除故障再由管理员使用 Audit History 中的 Retry delivery。原生外部投递结果不明时不可套用站内重试策略。
+
+---
+
+## R9. 后端恢复与回滚
+
+1. `python backend/pack.py <新文件路径>` 仅打包白名单源码。核验归档内 SHA256SUMS.txt 后解压，保留 backend 与 scripts 相邻。执行 D9 的依赖安装和测试。真实配置、密钥与状态文件不包含在候选包内。
+2. 停止入口与轮询。使用同一版本和审核配置，在专用目录恢复获准私有状态。确认无活动进程和写入者后才能处理遗留 .lock。禁止多副本共享此文件。配置指纹改变必须单独复核并迁移，不能以空文件替代旧认领。
+3. 先读回 WhoAmI、授权、历史键、申请 ETag 和任务状态。keys 中存在意图而无结果时停止重放，按审计和业务对象人工对账。若提交成功但进程在登记轮询前退出，先由已授权管理员核对历史及旧认领，符合条件时使用 recover。held 由管理员在上游恢复后调用 reconcile。对外结果不确定时禁止补建。
+4. 以原审核版本恢复私有配置与客户端引用。保留新历史与授权审计，不倒写已决申请。先检查 health，再进行受限读取。未完成目标环境恢复演练。
+
+---
+
+## R8. 服务恢复断点
+
+先验证目标组织与来源不同。按 D8.3 重建实际服务、授权和连接引用，逐一核对 16 处控件。源环境中的 Office 365 Outlook 引用不可复用为业务服务。若仅有占位配置，记录为未绑定并停止发布。完成只读检查后按 T6 申请合成写入授权。失败时停用新增入口，恢复上次目标配置，保留请求键、版本及审计记录供对账。禁止覆盖源应用。本轮仅保留增量证据，未做目标恢复。
+
+---
+
+## R7. 已结案审批增量恢复
+
+先验证上一 Functional.tdenc，再验证 Pair.tdenc 和内部清单。恢复前关闭临时调度和邮件。两条旧快照的最终状态已变为 Approved v1。核对 pair-proof.json、closed.log、events.log、receipts.log 中的 GUID、主键、决策和运行号，不要把两条恢复成 Pending 后重跑。证据查询为核对材料，不是可直接导入的完整新数据包。恢复外键时先映射获准目标身份，不能沿用合成占位 ID。恢复后确认每笔仅一条 Manager 历史和 held 意图。若历史或时间字段不全，停止导入并先做获准的精确数据导出。
+
+pair-readback.zip 仅供归档，禁止重启或复用已消耗的审批授权。当前可用应用基线为 cloud.msapp，候选见 release/candidate.msapp 和 roundtrip.msapp。须先完成 D7.3 的服务绑定和 Studio 复核。旧 bound.msapp 仍隔离。回滚应用版本不能覆盖已发生的真实 QA 审批。独立介质和目标环境恢复未完成。
+
+---
+
+## R6. 12 月 22 日功能增量
+
+先验证原加密链再核对 Functional.tdenc 的外置哈希。原 608 行保持不变。增量包括发布前后应用、独立 1.0.0.2 导出、七条审计的只读核查、已消费授权索引、测试及手册。先保留快照并禁止所有调度。旧 SnapshotOutbox 是限定身份和时间的历史证据，禁止将原包绑定到新邮箱或恢复发送。对照队列键、Claim、Accepted 和受保护的邮件指纹拒绝重放。恢复时只迁移获准的合成记录，禁止拷贝私人邮件、连接 ID 或密钥到目标。
+
+恢复应用优先选 live.msapp，核实业务环境、连接、员工映射和六个在用数据表。若需撤回本次引用清理，选择 Apps → Integrated QA → Versions → 上一已核对版本 → Restore，重新检查后按授权发布。不得将旧 bound.msapp 作为可直接安装的包。部署宿主、注册委托 OAuth、校验服务端授权后再在 Studio 重建受限页，下载并重跑控件差异检查。没有新环境恢复或异地保管证明。
+
 ## R1. 目标与权限预检
 
 将原环境视为只读保全源。管理中心显示 Suspended，不以可读数据推断允许迁移。需要一个明确获准使用 Dataverse、Canvas、所需连接器、工作流和插件的隔离目标。检查目标账号的实际 Power Apps 权益、每个独立用户的应用访问和邮箱资格。个人 Microsoft 注册、连接器显示 Connected、曾经的开发者计划均不能证明这些权益。不得通过扩大机构权限补足许可证。

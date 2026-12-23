@@ -1,0 +1,20 @@
+{
+  "type": "OpenApiConnection",
+  "inputs": {
+    "host": {
+      "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals",
+      "connectionName": "shared_approvals",
+      "operationId": "CreateAnApproval"
+    },
+    "parameters": {
+      "approvalType": "Basic",
+      "ApprovalCreationInput/title": "@concat('Travel Desk QA ',triggerBody()?['key'])",
+      "ApprovalCreationInput/assignedTo": "@outputs('Verified_assignee')",
+      "ApprovalCreationInput/enableNotifications": false,
+      "ApprovalCreationInput/enableReassignment": false
+    },
+    "retryPolicy": {
+      "type": "none"
+    }
+  }
+}

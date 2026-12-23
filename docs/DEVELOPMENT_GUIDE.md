@@ -1,5 +1,233 @@
 # Development Guide
 
+**Windows deployment update.** [One-click start, stop and isolation checks](LOCAL_LAUNCH.md). Stop only launcher-owned processes. Keep credentials and restore snapshots outside the public release.
+
+## D10. 运行独立版
+
+独立版使用 Node 20.16、PostgreSQL 17、Edge，服务仅监听 127.0.0.1，面向同机合成数据测试。独立版不读取机构令牌、邮件或微软恢复包。
+
+### 已初始化的本机
+
+在项目根执行 `./backend/standalone/run.ps1 Check`。若服务未运行，请确保 PostgreSQL 端口 56483 已启动。需要时在单独的 PowerShell 前台执行 `./backend/standalone/run.ps1 Database`。另一个终端运行 `./backend/standalone/run.ps1 Web`，打开 http://127.0.0.1:8788/ 。已有实例不要重复启动。Ctrl+C 停止 Web。数据库可用 `./backend/standalone/cluster.ps1 stop` 正常关闭，先设置 TD_BIN 和 TD_HOME。
+
+使用本机受保护 TD_HOME 中的 td_lab-accounts.json。employee、manager、finance、admin 为四个登录名，other 与 alternate 只用于负例。每个身份使用独立浏览器配置文件或独立浏览器上下文。同一配置文件下的普通标签页共享 cookie。密码均随机生成，不要粘贴到命令行、截图或仓库。管理账号只持有独立版业务权限。
+
+### 空机安装
+
+1. 解包后保留 backend 与 scripts 相邻。核验 SHA256SUMS.txt。使用 Node 20 或更高的兼容版本、受支持的本机 PostgreSQL 17 二进制文件，以及使用 UTF-8 的 PowerShell。新建仓库外的专用本地目录，限制为本机本人和 SYSTEM 可读写，不使用同步目录。设置 TD_HOME 指向该目录，TD_BIN 指向含 initdb、postgres 和 pg_ctl 的 bin 目录。专用路径不含空格。
+2. 在包根执行以下步骤。init 会启动全新的回环数据库集群，若已有本项目集群则跳过该命令。不要将脚本指向其他业务库。
+
+```powershell
+npm.cmd ci --prefix backend --ignore-scripts --no-audit --no-fund
+./backend/standalone/cluster.ps1 init
+node backend/standalone/manage.mjs init td_lab
+./backend/standalone/run.ps1 Web
+```
+
+3. PostgreSQL 服务端使用 SCRAM 和随机密码。cluster.secret 与 runtime.secret 留在受保护目录，前者仅供维护。应用使用 td_web，不能改 schema 或更新审计记录。001.sql 创建基础表，002.sql 分离账号与角色资格并记录任务创建时间。仅旧 v1 库运行 `node backend/standalone/manage.mjs upgrade td_lab`。服务要求 v2。
+4. 登录 Employee Dashboard，点 New Travel Request，填写目的地、用途、日期与美元估算。Save draft 后在 Expense Items 添加、修改明细并附合成文件。文件最多 750000 字节。Submit 前按出发年度和部门加锁复查预算。金额内部使用美分。标准策略从 2025 年有效，单级阈值 USD 500，单笔上限 USD 5000，年度预算 USD 2000。金额超阈值或预算不足时追加财务。超上限、无有效政策、缺审批人或明细超过估算均拦截。
+5. 在独立经理会话 Refresh，查看 Manager Approval。下载凭证，退回或拒绝必须填写原因。退回后员工在 Request History 选择 Continue → Edit request → Save draft → Resubmit。经理通过后符合条件的任务出现在 Finance Approval。每阶段仅一条历史，已处理任务不再授予审批人文件访问权。Inbox 仅显示本人的站内通知。
+6. 管理员进入 Policy Management 操作政策及 Application access。只能撤销或恢复预置非管理员角色的资格，不支持自授管理员。Audit History 显示部门指标、月度趋势和审计。重试耗尽后，排除故障再点 Retry delivery。Refresh 重新加载，不自动覆盖正在编辑的表单。
+
+### D10.1 共享服务和验证入口
+
+`server.mjs` 保留 Entra 和旧 QA 入口。独立进程复用 HTTP 服务、错误结构、evaluatePolicy、validatePolicyWrite、authorizeCase、operationId、queueFailure 和原演示组件。POST /login、/logout、/state 使用 JSON。业务 POST /travel-qa/command 保留 command 和 result 字符串封装，要求同源、有效 cookie、X-Travel-Client 设为 desk，修改请求附唯一 Idempotency-Key。独立命令为 draft、expense、receipt、submit、decide、policy、access、retry。按服务端会话选取身份，策略、审批与数据读取分别受限。此入口不兼容直接导入 Canvas 的完整 Execute 契约。
+
+```js
+const request = {op:'submit',id:trip.id,rev:trip.rev}
+const response = await api('/travel-qa/command',{command:JSON.stringify(request)},crypto.randomUUID())
+```
+
+保留同一用户操作的幂等键以处理网络重试。收到冲突后刷新，核对当前版本再决定是否重新编辑。应用不提供机构邮件转发、真实报销支付或公共互联网登录。
+
+### D10.2 测试与备份
+
+```powershell
+node backend/standalone/manage.mjs backup td_lab fresh.json
+node backend/standalone/manage.mjs restore td_rehearsal_ui2 fresh.json
+$env:TD_DATABASE='td_rehearsal_ui2'
+node backend/standalone/browser.mjs
+node backend/standalone/manage.mjs restore td_rehearsal_api2 fresh.json
+$env:TD_DATABASE='td_rehearsal_api2'
+node backend/standalone/integration.mjs
+```
+
+以上 fresh.json 应来自新建的空业务库。浏览器脚本另需测试依赖 Playwright 和本机 Edge。源码仓库已有 Playwright，独立解包测试可在包根单独安装。两个测试库不能共用。演练库使用 td_rehearsal_ 前缀，禁止在正式库运行。备份和校验文件、口令、数据库目录均不可公开。验证后清除当前终端中的 TD_DATABASE 环境变量，避免误用演练库。
+
+![S125](evidence/independent-125.png) ![S130](evidence/independent-130.png)
+
+---
+
+## D9. 本机运行与边界
+
+Node 20.16 已验证。独立目录仅安装锁文件内的运行依赖，保留同级 scripts。先在项目根运行以下 PowerShell。TD_STATE 必须指向专用的、受保护的、可持久保存的本地文件路径。不要放入仓库、云盘或临时共享路径。
+
+```powershell
+npm.cmd ci --prefix backend --ignore-scripts --no-audit --no-fund
+node --test backend/test.mjs
+$env:TD_MODE='synthetic'
+$env:TD_STATE=Join-Path $env:LOCALAPPDATA 'DevelopmentEvidencePrivate/projects/travel-desk/local-api.state'
+$env:PORT='8787'
+node backend/server.mjs
+```
+
+另一个终端执行 `Invoke-RestMethod http://127.0.0.1:8787/travel-qa/health`。预期 ok 为 true，mode 为 synthetic。Ctrl+C 正常退出。测试使用动态回环端口并生成临时 RSA 签名密钥，测试进程内部以合成身份发起真实 fetch。独立进程不提供发令牌路由，不打印令牌。匿名命令应得 401。运行已授权的合成调用示例可参照 test.mjs 的 fixture、send 和 hit。无需微软连接。请勿将本机模式作为外部服务。
+
+### D9.1 线路与输入
+
+|路径（均加 /travel-qa）|方法|请求|结果|
+|---|---|---|---|
+|/health|GET|匿名|存活与模式，不证明云端可用|
+|/command|POST|command 字符串|result 字符串，内层 ok 与业务数据|
+|/roles|GET|当前身份|自身角色及申请，指定管理员可看全部|
+|/roles/request|POST|role|待审申请 id|
+|/roles/decide|POST|id、approve 布尔|Granted 或 Rejected|
+|/approvals/reconcile|POST|id 为 held 任务键|授权管理员对账后的 phase|
+
+```js
+const body = {command: JSON.stringify({op:'inbox'})}
+const res = await fetch(origin+'/travel-qa/command',{
+  method:'POST', headers:{'Content-Type':'application/json',Authorization:'Bearer '+delegatedToken},
+  body:JSON.stringify(body)
+})
+const reply = JSON.parse((await res.json()).result)
+if (!res.ok || !reply.ok) throw Error(res.headers.get('X-Correlation-ID'))
+```
+
+Canvas 原来的 `ParseJSON(TravelDeskQA.Execute({command:JSON({op:"inbox"})}).result)` 保持不变。非 2xx 走原有 IfError。D8.1 逐项列出控件。新增接口不要求修改原 16 个控件。命令层禁止额外属性，角色和审批响应人均从服务器取。请求最大 16 KiB，command 最长 4096 字符。ID 使用小写 GUID。政策金额以美分传入。配置绑定员工、部门两个 ETag。错误 400/413/415 表示输入错误，401 令牌无效，403 无权限，409 版本或幂等冲突，422 业务规则未满足，502/503 上游失败或需对账。每次 HTTP 应答有 X-Correlation-ID。按关联值从受保护的 log 找请求，按业务键核对任务与历史。日志不保存令牌或请求正文。
+
+### D9.2 真实部署前置条件
+
+1. 复制 scope.example.json 和 env.example 至保管区。在不同于源组织的获准隔离目标中取得明确委托。先核对许可、DLP、数据驻留和工作负载授权。布尔项只能反映真实审核结论。不要为通过预检手动伪造批准。区分 environment、org、source、serviceUser 和 operator。前者为平台环境，后三类标识分别涉及组织和 Dataverse 用户。
+2. 在 Entra 应用注册中分别配置 API、连接器客户端和服务主体。API 使用 v2 访问令牌，公开 api://API_APP_ID/execute。客户端申请该委托范围，按连接器生成的回调 URL 完成注册。API 获准后向 Dataverse 进行 OBO，后台身份仅取得目标 Dataverse 和私有网关所需权限。TD_TENANT、TD_API_ID、TD_CONNECTOR_ID、TD_WORKER_ID、TD_GATEWAY_ID 分别为租户与这些注册的 ID。TD_API_SECRET 和 TD_WORKER_SECRET 由获批的秘密存储注入。连接器自身的客户端秘密只在受管界面录入。服务检查固定租户 JWKS、RS256、签发人、受众、azp、oid、scp、过期与令牌时长，再按 WhoAmI 交叉核对。参考[微软 OBO](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow)。
+3. 配置 origin 为目标 Dataverse HTTPS 根、gateway 为受管 Azure API Management 的 /travel-qa 根，人员映射示例为 `people[oid]={role,employee,department}`，roles 按角色提供已审核 Dataverse 角色 ID，actor 是已有业务管理员。补齐 adminRole、department、currency、employees、requests。allowedRoles 按申请人 OID 指定可申请角色，仅用于专门配置的测试人员。配置完整性由启动检查与各操作实时校验共同保障。
+4. 以 TD_MODE=entra、TD_SCOPE 指向已审配置、TD_STATE 指向专用持久卷启动单实例。默认仅绑定回环。通过授权 TLS 入口提供 HTTPS，限制来源、请求速率与日志访问。任何外部公开部署须事先授权。不要为本方案打开校内环境或转发本机端口。
+
+### D9.3 连接器和解决方案
+
+运行 `node backend/connector.mjs backend/connector` 生成 apiDefinition.json、apiProperties.json、commands.json、settings.template.json、gateway.json 和审批操作模板。Swagger 保留外层字符串格式。commands.json 描述嵌套契约。在隔离目标先建单独的 td_QA 前缀连接器解决方案。使用已有官方 PAC 登录，核对当前操作者和目标。以下示例参数由受保护配置提供。
+
+```powershell
+$params=@{ScopeFile=$scopePath; PrivateDirectory=$out; HostName=$approvedApiHost; Tenant=$tenant; Api=$apiId; Client=$clientId}
+./backend/Bind-Connector.ps1 -Step Prepare @params
+# 取得该目标操作授权后，由保管系统短时注入 TD_TARGET_TOKEN 供目标 WhoAmI 读回
+./backend/Bind-Connector.ps1 -Step Create @params
+# 完成 OAuth 后，单独审核消费端 Solution 的哈希与连接标识
+./backend/Bind-Connector.ps1 -Step Bind @params -ConnectorId $customId -ConnectionId $connection -TargetSolution $package
+```
+
+Prepare 仅生成私有配置。Create 使用 pac connector create，创建后在 Power Apps 自定义连接器的 Security 填入经批准的 OAuth 参数并核对回调，Test 中先验证 Health，再授权只读命令。不要重试结果不明的创建。另建消费端解决方案，增加环境变量 td_QAServiceOrigin 与连接引用 td_TravelDeskQAService，绑定该自定义连接器的新连接。Studio 数据面板引用 TravelDeskQA。确认导出包包含这两个组件，并将 connectorId、connectionId、targetSolutionHash 写入审核副本后才执行 Bind。脚本调用 pac solution import --settings-file。模板不会向既有应用包自动添加缺失组件。禁止使用 Outlook 引用。参考[PAC 连接器命令](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/connector)。
+
+### D9.4 审批网关与恢复
+
+私有网关只接受获准工作负载的 POST /travel-qa/approvals/create 和 /lookup。按 gateway.json 限定输入和输出。不得把这两条路径暴露成 Canvas 的决策接口。根据真实目标的[微软审批连接器](https://learn.microsoft.com/en-us/connectors/approvals/)完成以下操作。
+
+1. 校验权限、组织、申请版本、状态、ETag、阶段和审批人，按 key 在持久表条件创建唯一认领。若已存在只读回。不能与旧自动触发 Flow 同时拥有创建权。
+2. 根据服务端 principal 查有效的批准人员。使用 approval-action.template.json 作为 Create an approval 的动作候选，关闭通知、重新分配与自动重发。取得任务 ID 立即按键保存，返回 Pending 和毫秒时间戳 expires。创建结果不明时只查已有认领与平台运行记录。
+3. 由受保护 Flow 使用 Wait for an approval 获取原生结果。仅从微软原始响应提取 responder.id，限定单响应、任务、审批人、版本、阶段和环境一致，再保存结果。Basic 使用 Approve 或 Reject。Return 需明确配置自定义响应后才启用。lookup 不接收客户端决策。网关模板与适配器已经交付，远端 Flow 与 APIM 仍须在获准环境内创建及绑定。
+4. 服务每 30 秒轮询，也在打开任务列表时刷新。审批通过按提交快照中的 f 决定是否进入财务。申请条件更新、唯一阶段历史和审计走同一 changeset。失败只按键对账，连续三次失败进入 held。管理员调用 reconcile，确认后读回最终状态。不得直接改申请状态或重发任务。
+
+### D9.5 独立托管判断
+
+本机回环服务已运行。[Render 免费服务文档](https://render.com/docs/free)说明空闲 15 分钟会休眠，文件系统是临时的。因此免费实例仅适用于经授权的无敏感数据短时演示评估，当前实现不适合用它承载持久认领、审计及持续轮询。若以后获准使用独立宿主，需可靠持久存储、单实例排他锁、持续工作进程和 TLS。多实例前改用有唯一约束和事务锁的共享数据库。本轮没有登录或部署 Render。
+
+![S123](evidence/api-smoke.png)
+
+---
+
+## D8. 隔离服务绑定复核
+
+### D8.1 定位请求
+
+在 Studio 的树视图选下表控件及属性。候选版和解包重建版相同。共 16 个调用点，9 个 op。OpenAPI 的 `Execute` 使用 `POST /travel-qa/command`。请求字段 command 和响应字段 result 均为字符串，内部再编码 JSON。例如请求 `{"command":"{\"op\":\"audit\"}"}`。客户端解码后检查 ok，失败时显示 reason。遇到 RECONCILE 先核对服务端结果，禁止盲目重放。下表是运行时代码契约，尚无线上响应。
+
+|序号|页面|控件|属性|命令|输入与结果|
+|---|---|---|---|---|---|
+|1|AuditHistory|AuditHistory|OnVisible|audit|按授权关联键过滤 → items|
+|2|AuditHistory|btnAuditHistoryRefresh|OnSelect|audit|按授权关联键过滤 → items|
+|3|FinanceApproval|FinanceApproval|OnVisible|inbox|按调用方过滤 → items|
+|4|FinanceApproval|btnFinanceApprovalRefresh|OnSelect|inbox|按调用方过滤 → items|
+|5|FinanceApproval|btnOpenFinanceApprovals|OnSelect|open|id、approval → 受限原生审批 url|
+|6|ManagerApproval|ManagerApproval|OnVisible|inbox|按调用方过滤 → items|
+|7|ManagerApproval|btnManagerApprovalRefresh|OnSelect|inbox|按调用方过滤 → items|
+|8|ManagerApproval|btnOpenManagerApprovals|OnSelect|open|id、approval → 受限原生审批 url|
+|9|PolicyAdministration|PolicyAdministration|OnVisible|policies|按部门与 QA 前缀过滤 → items|
+|10|PolicyAdministration|btnPolicyAdministrationRefresh|OnSelect|policies|按部门与 QA 前缀过滤 → items|
+|11|PolicyAdministration|btnQAEdit|OnSelect|policy read|change.operation=read、id → policy|
+|12|PolicyAdministration|btnQALoad|OnSelect|mapping|id → employeeOid、manager、financeOid 与版本|
+|13|PolicyAdministration|btnQAMap|OnSelect|configure|id、employeeOid、manager、financeOid、department、etag、deptTag → proof|
+|14|PolicyAdministration|btnQARecover|OnSelect|recover|id → key|
+|15|PolicyAdministration|btnQASave|OnSelect|policy create/update|change 内的操作、标识、金额、阈值、有效期、启用值和版本 → saved 或冲突|
+|16|RequestHistory|btnSendDraft|OnSelect|submit|id → submitted、requestId|
+
+### D8.2 运行边界
+
+`qa-runtime.mjs` 提供命令处理。`qa-host.mjs` 仍需 HTTP 宿主、令牌验证和真实凭据提供者。应先核实签发者、受众、租户、作用域和调用人对象 ID，再按委托身份访问 Dataverse。禁止信任客户端角色。inbox 与 open 依赖授权任务投影，open 只返回唯一匹配的原生审批链接。还需接通任务同步、原生恢复服务及回执对账，不能用历史一次性 Flow 代替。政策事务日志按政策 ID 关联，当前 audit 查询按申请和部门限定，上线前需验证授权政策日志可见且不跨部门。
+
+### D8.3 部署顺序
+
+先确认隔离目标及运营方授权。将批准的组织、来源、人员、部门、申请及网关填入受保护配置。`assertHost` 拒绝同一组织，源环境中另建一个应用仍不符合候选条件。保持阻断直至有合规目标。在 Entra 的应用注册中核实 API 与客户端、委托范围和回调地址。当前账号拥有的应用为空，不能由此排除他人管理的应用。按[官方说明](https://learn.microsoft.com/en-us/connectors/custom-connectors/azure-active-directory-authentication)配置授权，凭据只放受管存储。
+
+在 Power Apps 的目标解决方案中导入自定义连接器定义，将 replace.invalid 换成获批 HTTPS 服务地址，核查 DLP、授权和许可。新建连接并绑定对应连接引用，核对 Dataverse 目标。Studio 数据面板添加 TravelDeskQA，刷新 Execute，先以合法身份验证只读命令。现有 td_TravelDeskQAOutlook 绑定 shared_office365，不能承接此请求。
+
+---
+
+## D7. 两笔真实审批与五屏重建
+
+### D7.1 从历史决策定位实际路由
+
+先在受保护的合成数据中把 Approval Record 的请求 Lookup 连接到申请，再查 Employee 和 Department。早期 USD 1,200 的 Alex Example 属于 Research Services，经理 Lookup 指向 Jordan Example。三条种子员工的对象值都是 synthetic 占位符，部门未设置财务对象。USD 91、95.50 与此次两笔使用 QA Employee Acceptance 测试员工和部门，经理与财务映射为空。核对审批历史中的实际响应人可知，高低额案例都使用同一获授权测试账号。高额的 Finance 是第二个原生审批阶段。
+
+Power Automate → Solutions → 历史隔离 Flow → 查看定义。StartAndWaitForAnApproval 的 assignedTo 由测试配置给定，未查人员表。旧 Dataverse webhook 固定在已结案记录。当前页面提交走独立验证流程，仅写 v1 和快照，不会触发该旧记录的审批。不能重新提交或改写状态来触发。
+
+### D7.2 恢复仅限已核准的一次操作
+
+1. PAC 确认组织。按两个主键 FetchXML 读申请、审批历史及审核快照，要求 Pending Manager v1、金额与快照一致、无已有任务与认领。核对已授权操作者以及 Standard approvals 和 Dataverse 两个连接，禁用通知和转派。此次授权已用完，不得再执行。
+2. `scripts/qa-resume-manager.mjs` 复用原 Flow 的 Claim、Update、Start and wait、Manager readback、History 和 Final。为每笔重新计算 operationId。新 Recurrence 串行，每小时检查，入口只开放 30 分钟。阈值不低于金额、未超预算、财务标志为 false 才继续。意外财务分支立即停止。创建认领在原生任务之前，失败后先查询历史，不盲目重试。
+3. 导入独立 Solution，按新别名核对连接 ID。在 My flows 分别打开对应 Flow。Approvals → Received 核对申请名、v1、金额和禁用转派。按授权各一次 Approve → Confirm。不要直接更新申请。审批返回后核对运行号、状态、金额、部门、员工、响应数量、邮箱和实际响应人对象 ID。
+
+```text
+@workflow()?['run']?['name']
+@first(body('Start_and_wait_for_an_approval')?['responses'])?['responder']?['id']
+@first(body('Start_and_wait_for_an_approval')?['responses'])?['responseDate']
+```
+
+4. 查看原生回执 S121。重新加载 Player → Request History，核对 S122 与 Dataverse、审批历史和审核日志。两笔通知意图仅保留，不调用邮件。停用两个临时 Flow 并查 Draft。本次是单身份 QA 业务验证，无法证明不同身份间的隔离。
+
+### D7.3 修复 PAC 读回只验证一份源码的问题
+
+旧 SourceCode 路径保留了不同步的历史控件规则。Manager、Finance 和 Audit 各新增一个 Reload，经理与财务的 Open 需要服务检查。Policy 从当前云端移除五个旧表单控件并增加 33 个分面控件。History 当前已有提交按钮，旧候选的控件层缺此按钮。当前版本与旧候选的差异不能混合计数。
+
+```powershell
+pac canvas download --name "Travel Desk Integrated QA" --file-name $CloudApp
+./scripts/Test-TechnicalCandidate.ps1 -Source $PrivateSource -CloudApp $CloudApp -Output $NewPrivateDirectory -SigningKey $Key -SdkDll $Sdk
+python scripts/qa_canvas_merge.py release "$NewPrivateDirectory/candidate.msapp" "$NewPrivateDirectory/pages/Src"
+```
+
+脚本在新的保护目录中用 PAC 兼容布局读取云端基线，按控件名投影显式属性并保留未修改的默认值。仅移除旧审计直读引用，保留实际费用验证 Flow。遇到 #CopilotOverlayLabel 时需要给属性名加引号，避免被解析为注释。Gallery.OnSelect 由 galleryTemplate 保存，必须在该节点比较。再用 SourceCode 解包、重打包。兼容布局已弃用，PA2001 提示编辑过源码，不能跳过 Studio 验证。[微软源码说明](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/power-apps-yaml)
+
+最后一条命令在缺少服务时预期非零。仅在获得合规宿主后，在 Power Apps → Custom connectors 导入已替换占位地址的接口定义，配置委托 OAuth 和重定向 URI，在隔离 Studio → Data 添加 TravelDeskQA。实际核对 WhoAmI、租户、业务映射和角色，重下包并重跑。连接器名字存在本身不能证明授权。
+
+---
+
+## D6. 用一次合成事件核验自动投递及修复应用警告
+
+1. 进入管理中心 → Manage → Environments 核对来源。微软的[开发环境弃用说明](https://learn.microsoft.com/en-us/power-platform/important-changes-coming)将此阶段定义为预警。用 PAC org who 比对组织，再查指定申请、快照、员工和部门，不在其他组织试写。两条均为 Employee、Pending Manager、v1，经理 Lookup 和财务对象为空。不能把测试收件人当作审批人。
+2. Power Apps → Connections → New connection → Outlook.com，选择已授权个人账号。比较连接列表的 ID 差集，只有一条新增 Connected 才继续。保留 Manager 旧连接。用新的别名分别绑定 Dataverse 和个人邮件，导入后读回两个 connectionreference。不要从 Owner 推断发件人。
+3. 从受保护的 QA 脚手架创建仅一个 Flow 的独立非托管 Solution。`scripts/qa_snapshot_outbox.py` 的 build 需要一次性批准、固定合成主键和申请名、原测试主题和 Message-ID、两个连接 ID、收发件人。只在保护目录生成。此授权已消耗，不可重新运行发信。本次受控轮询处理已有的真实提交快照，未启用全局触发器。
+4. Power Automate → My flows → TD-QA-SnapshotOutbox。Recurrence 每两分钟串行运行，窗口 25 分钟。Snapshot 读原审核快照，Request 读申请。对照动作类型、金额、主键、名称、状态 795710001、版本 1 和启用状态。先按事件键条件创建队列，再核验旧合成邮件，唯一键冲突即停止。金额由服务端动态格式化。
+
+```text
+@formatNumber(body('Live')?['td_estimatedamount'],'0.00','en-US')
+@first(body('Proof')?['value'])?['To']
+@workflow()?['run']?['name']
+```
+
+5. 第一次误读 ToRecipients，进入 HELD。按[连接器返回结构](https://learn.microsoft.com/en-us/connectors/outlook/)改读 To。1.0.0.2 在同一队列、同一连接且没有认领的前提下仅补查一次。GetEmailsV2 限定 SentItems、旧合成主题和最多两条。条数必须为一，From、To、Subject、InternetMessageId 必须匹配。Verified 后才创建 Claim，再读 Live 校验未变。SendEmailV2 仅一处，retryPolicy 为 none。成功写 Accepted，超时或失败写 Uncertain，有认领无回执也必须人工对账。禁止删除原认领来重试。
+6. Manager → All folders 搜索唯一申请号 → More message actions → View → View message source。逐字段比对，受保护核验程序把消息头哈希、正文、队列与运行号关联。下一轮观察 Duplicate 后关闭流程，PAC 查 Draft，再从 Solutions → See history 复核 Export Success，见 S111、S118。
+7. Studio → 隔离 Integrated QA → App checker → Data source → Unused data sources。先下载 .msapp，检查全部公式无引用。Data → Documents、Approval Records 各自的 More options → Remove。保留 Audit Logs、凭证链接及原生审批服务。保存并只发布此 QA 应用，重新下载对比 Src 和 DataSources。见 S119–120。八屏逐一选中，无公式错误，Performance、Accessibility、Data source 均显示 No errors found。
+8. 若部署候选页，必须先解决服务依赖。在批准目标绑定 TravelDeskQA 后，用 Studio 从控件源逐页重建并保存，重新下载，执行 `python scripts/qa_layout_check.py <private.msapp>`。旧 bound.msapp 有五屏控件差异，禁止直接发布。不要手改内部 JSON。
+
 ## D1. 先选账号、环境和交付路径
 
 从个人练习到隔离验收的顺序是身份与环境、数据与权限、页面、流程、附件、报表、部署和回归。每个步骤先看目的，再按入口配置，最后用右列决定能否继续。本轮只有本地候选。原环境的 Maker 和数据读取仍可用，管理中心实际显示 Suspended。不能以菜单可点击作为发布授权。下方历史记录按发生时间保留，涉及旧修订时以版本和运行证据区分。

@@ -1,0 +1,33 @@
+{
+  "properties": {
+    "displayName": "TravelDeskQA",
+    "connectionParameters": {
+      "token": {
+        "type": "oauthSetting",
+        "oAuthSettings": {
+          "identityProvider": "aad",
+          "clientId": "CONNECTOR_APP_ID",
+          "scopes": [
+            "api://API_APP_ID/execute"
+          ],
+          "redirectMode": "GlobalPerConnector",
+          "customParameters": {
+            "tenantId": {
+              "value": "TENANT_ID"
+            },
+            "resourceUri": {
+              "value": "api://API_APP_ID"
+            },
+            "enableOnbehalfofLogin": {
+              "value": "false"
+            }
+          },
+          "properties": {
+            "IsFirstParty": "False"
+          }
+        }
+      }
+    },
+    "capabilities": []
+  }
+}

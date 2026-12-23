@@ -1,5 +1,31 @@
 # Manual chapter coverage
 
+## 双架构增量
+
+D10 运行和验证、M10 关系与授权、T8 双矩阵、I10 双语技术问答、R10 备份与回滚。S125–141 为独立版实拍。微软原版保持 14 PASS、1 BLOCKED，补充 2 PASS、1 PARTIAL。独立版完成 15 项业务对应能力和 3 项补充对应能力的本机验证。两套验收互不替代。
+
+---
+
+## HTTP 专项覆盖
+
+D9 运行及绑定、M9 持久状态、T7 验证、I9 双语技术问答、R9 恢复。S123–124 为本地报告实拍。2026-12-23 · 本地 HTTP 后端专项完成。原始 14 PASS、1 BLOCKED，补充 2 PASS、1 PARTIAL。未运行云端审批、邮件或四角色 Player。以下旧章节按历史记录保留。
+
+---
+
+## 本轮章节覆盖
+
+原始 14 PASS、1 BLOCKED，补充 2 PASS、1 PARTIAL。第 17 项仍缺服务绑定后的四页真实验收。本轮仅做只读检查和本地核对。
+
+|章节|核查内容|证据范围|
+|---|---|---|
+|D8|调用清单和 OAuth|两包核对、目标未绑定|
+|M8|角色与委托|源环境只读|
+|T6|四屏操作|条件未满足|
+|I8|双语授权问答|本地契约|
+|R8|恢复断点|无目标恢复|
+
+---
+
 每行对应一节。编号章按复现顺序阅读，历史章节用于追溯旧版本及错误。记录完整不代表目标环境运行通过。图号按截图矩阵查询。
 
 |手册|实际章节|核查内容|证据与限制|
@@ -191,3 +217,16 @@
 |[5](TRAVEL_DESK_RECOVERY.md)|Capture and offline rehearsal|历史章节保留|按原日期与版本使用|
 |[5](TRAVEL_DESK_RECOVERY.md)|Target restore under change control|历史章节保留|按原日期与版本使用|
 |[5](TRAVEL_DESK_RECOVERY.md)|Scoped technical recovery overlay|历史章节保留|按原日期与版本使用|
+|[1](DEVELOPMENT_GUIDE.md)|D6. 用一次合成事件核验自动投递及修复应用警告|功能专项增量|S111、S112、S118–120 及受保护运行索引|
+|[2](DATA_MODEL_GUIDE.md)|M6. 属性差集与实测队列|功能专项增量|S111、S112、S118–120 及受保护运行索引|
+|[3](TESTING_ACCEPTANCE_GUIDE.md)|T4. 已授权的连接器实测与重放边界|功能专项增量|S111、S112、S118–120 及受保护运行索引|
+|[4](INTERVIEW_GUIDE.md)|I6. How did you prevent an accidental resend? 如何避免误重发？|功能专项增量|S111、S112、S118–120 及受保护运行索引|
+|[5](TRAVEL_DESK_RECOVERY.md)|R6. 12 月 22 日功能增量|功能专项增量|S111、S112、S118–120 及受保护运行索引|
+|[1](DEVELOPMENT_GUIDE.md)|D7. 两笔真实审批与五屏重建|原生审批、重建与部署边界|S121、S122 及受保护差异报告|
+|[1](DEVELOPMENT_GUIDE.md)|D7.1 从历史决策定位实际路由|原生审批、重建与部署边界|S121、S122 及受保护差异报告|
+|[1](DEVELOPMENT_GUIDE.md)|D7.2 恢复仅限已核准的一次操作|原生审批、重建与部署边界|S121、S122 及受保护差异报告|
+|[1](DEVELOPMENT_GUIDE.md)|D7.3 修复 PAC 读回只验证一份源码的问题|原生审批、重建与部署边界|S121、S122 及受保护差异报告|
+|[2](DATA_MODEL_GUIDE.md)|M7. 合成角色与真实响应人|原生审批、重建与部署边界|S121、S122 及受保护差异报告|
+|[3](TESTING_ACCEPTANCE_GUIDE.md)|T5. 两笔恢复的验收证据|原生审批、重建与部署边界|S121、S122 及受保护差异报告|
+|[4](INTERVIEW_GUIDE.md)|I7. Why did approval work without a manager lookup? 没有经理映射为何可以审批？|原生审批、重建与部署边界|S121、S122 及受保护差异报告|
+|[5](TRAVEL_DESK_RECOVERY.md)|R7. 已结案审批增量恢复|原生审批、重建与部署边界|S121、S122 及受保护差异报告|

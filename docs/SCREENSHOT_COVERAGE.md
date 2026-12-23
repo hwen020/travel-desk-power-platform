@@ -1,6 +1,12 @@
 # Screenshot coverage matrix · 2026-12-22
 
-图位按一个独立的可说明事实计数。同一原图中不同区域只有证明不同操作才单列。共 117 个图位，已有 99，编号标注 99，脱敏 99，经本轮内容审查可公开 99，缺失 18。可公开仅表示材料范围，推送需要另行批准。回顾性截图只证明当前页面，本地代码和日志不替代云端操作。
+本轮增加 17 个独立版图位。累计 141 位，126 位有实拍、标注和脱敏副本，原缺失 15 位不变。所有新图仅合成内容，登录及凭据未入镜。S125–141 在原页面保留原图后，直接加框、编号和箭头再实拍。旧统计只作历史记录。
+
+本次新增 S123、S124 两个独立本地证据位。共 124 位，109 位已完成、标注、脱敏且经内容检查可公开，15 位仍缺。未公开推送。下文为上轮记录。
+
+上轮复核全部 15 个缺位。S100–105、S113 缺相应真实权限或服务操作。S106–110、S114–116 的既有证据未发生改变，未重跑。没有新增合格图位。Entra 空列表仅在保护目录保留。
+
+原 117 位中完成 102 位。本次补齐 S111、S112，另建 S118–120 区分个人回执、修复前和发布后。S106 仍需企业通道。图位按一个独立的可说明事实计数。同一原图中不同区域只有证明不同操作才单列。另录 S121–122 原生回执和最终状态，不替代 S100 或 S103。共 122 个图位，已有 107，编号标注 107，脱敏 107，经本轮内容审查可公开 107，缺失 15。可公开仅表示材料范围，推送需要另行批准。回顾性截图只证明当前页面，本地代码和日志不替代云端操作。
 
 章节代码 D 为开发、M 为模型、T 为测试、R 为恢复。保护索引只列相对证据编号，完整相对路径和原图 SHA-256 保存在本机 matrix.json。原图位于受保护项目证据根目录。历史步骤关联表示同次开发记录，不声称逐像素证明原始裁片。UTC 时间取自文件名或实际截屏时钟。HTML 阅读版统一叠加编号、箭头、说明和外框。原图不修改。表中最后四项依次为标注、脱敏、可公开、缺失。
 
@@ -105,24 +111,48 @@
 |S097|D5.1|GitHub API 读回已发布基线的成功检查|[evidence/ci.png](evidence/ci.png)|delivery-3e428cb/local-ci.png|2026-12-23T00:01:12.719Z|本轮本地源码或日志|是/是/是/否|
 |S098|R4|解密验证、恢复数量和中断保护源码|[evidence/restore.png](evidence/restore.png)|delivery-3e428cb/local-restore.png|2026-12-23T00:01:13.039Z|本轮本地源码或日志|是/是/是/否|
 |S099|D5.2|400 故障的技术记录，非现场错误截图|[evidence/flow400.png](evidence/flow400.png)|delivery-3e428cb/local-flow400.png|2026-12-23T00:01:13.355Z|本轮本地源码或日志|是/是/是/否|
-|S100|D3.5|经理受限页真实列表、空状态和打开任务|—|—|—|只有候选公式与原生任务画面，缺授权经理身份、有效分配和新宿主|否/否/否/是|
-|S101|D3.6|财务受限页真实列表和拒绝访问|—|—|—|没有独立财务身份和新绑定，旧原生响应不代表页面验收|否/否/否/是|
-|S102|D3.7|业务管理员真实政策编辑和版本冲突|—|—|—|缺空隔离环境、获审角色及被授权的政策写入|否/否/否/是|
-|S103|D3.7|真实路由编辑和恢复回执|—|—|—|两笔申请缺合法经理与财务映射，不能代填或重复触发|否/否/否/是|
-|S104|D3.8|受限审计页及拒绝访问结果|—|—|—|审计事件已有证据，新投影未授权部署|否/否/否/是|
-|S105|D1|委托 OAuth 新宿主绑定和有效发送主体|—|—|—|个人连接页只有 Connected 和所有者，缺目标主机与委托应用。不得展示令牌或同意页敏感内容|否/否/否/是|
-|S106|D4|两个自动化连接器的实际跨账号回执|—|—|—|网页邮件不代表连接器。缺获准的独立绑定、可用企业邮箱和新发送授权|否/否/否/是|
-|S107|M3|新队列发信不确定结果的云端对账|—|—|—|新服务未部署，旧恢复试验未调用外部邮件|否/否/否/是|
+|S100|D3.5|经理受限页真实列表、空状态和打开任务|—|—|—|原生任务已审批，应用业务角色仍是 Employee，不能访问经理列表|否/否/否/是|
+|S101|D3.6|财务受限页真实列表和拒绝访问|—|—|—|历史财务审批已有记录。当前两笔为低额，未触发财务任务，缺合法财务页面访问|否/否/否/是|
+|S102|D3.7|业务管理员真实政策编辑和版本冲突|—|—|—|本人活动业务映射仅 Employee，当前源组织不符合候选隔离条件，未执行管理员写入|否/否/否/是|
+|S103|D3.7|真实路由编辑和恢复回执|—|—|—|S121–122 证明专用原生恢复。未使用路由管理表单编辑人员映射，仍缺该组合图位|否/否/否/是|
+|S104|D3.8|受限审计页及拒绝访问结果|—|—|—|审批审计已读回，未获得受限 Audit History 页面投影授权|否/否/否/是|
+|S105|D1|委托 OAuth 新宿主绑定和有效发送主体|—|—|—|Entra 自有注册为空，近似连接引用实为 Office 365 Outlook。负面核查不能证明 OAuth 委托成功|否/否/否/是|
+|S106|D4|两个自动化连接器的实际跨账号回执|—|—|—|个人 Outlook.com 已有 S118。企业 Office 365 邮箱 REST 不可用，双渠道图位仍部分缺失|否/否/否/是|
+|S107|M3|新队列发信不确定结果的云端对账|—|—|—|已验证发送前拦截和恢复。没有产生发送后结果未知的真实案例，不人为重发|否/否/否/是|
 |S108|D2|四独立身份的记录及 SharePoint 拒绝访问|—|—|—|来宾受限、角色额外全局权限待复核，缺四个合法授权身份|否/否/否/是|
 |S109|D5|Desktop 模型视图和四条活动关系现场|—|—|—|已保留 TMDL 与历史运行记录，未定位可验证的 Desktop 原窗截图。证据规则限定浏览器|否/否/否/是|
 |S110|T3|Desktop 刷新完成及逐月报表现场|—|—|—|既有真实结果可读，无对应原窗截图，本轮不重新刷新|否/否/否/是|
-|S111|D5.1|云端 Solution 导出完成和版本对话框|—|—|—|现有 PAC 和历史包可读，缺已核实的导出成功原图，不重复导出|否/否/否/是|
-|S112|D5.2|400 聚合动作的错误码明文|—|—|—|已有错误记录，历史截屏可见区域未完整显示错误码，不重放故障|否/否/否/是|
-|S113|T3|新四屏 390px 的辅助技术和性能现场|—|—|—|静态几何检查不构成真实 Player、读屏或 Monitor 记录|否/否/否/是|
+|S111|D5.1|隔离 Solution 历史显示 1.0.0.2 导出和更新均成功|[export](evidence/qa-export.png)|20261223T0038166008909Z-checkpoint/*.png|2026-12-23T00:38:16Z|本次实拍|是/是/是/否|
+|S112|D5.2|历史 Boundary aggregate 动作输出 statusCode 400，回顾性截图|[error](evidence/qa-error.png)|20261223T0037124837023Z-checkpoint/*.png|2026-12-23T00:37:12Z|回顾性实拍|是/是/是/否|
+|S113|T3|新四屏 390px 的辅助技术和性能现场|—|—|—|缺实际服务绑定和授权受限页面运行，未触发本轮四屏 Player 测试|否/否/否/是|
 |S114|R2|新目标安装完成及插件注册|—|—|—|需要新授权目标和安装权限，源组织已有同名表|否/否/否/是|
 |S115|R3|新目标真实凭证 ACL 和所有者恢复|—|—|—|需独立批准站点、Owner Team 和新目标|否/否/否/是|
 |S116|R4|目标云端恢复续跑、回滚和最终报告|—|—|—|离线演练不能替代真实目标恢复和授权快照回滚|否/否/否/是|
-|S117|D5.1|新提交对应的远端 Actions|—|—|—|提交尚未获推送授权，只能核对已发布基线|否/否/否/是|
+|S117|D5.1|c5a94d5 的 GitHub Actions 成功状态|[action-success.png](evidence/action-success.png)|delivery-3e428cb/current-ci.png|2026-12-23T00:11:11.879Z|本轮发布后实拍 · 仅本机|是/是/是/否|
+|S118|T4|Manager 实收自动通知，金额、状态和版本。地址及邮件头仅本机核验|[receipt](evidence/qa-receipt.png)|20261223T0033574913110Z-checkpoint/*.png|2026-12-23T00:33:57Z|本次实拍|是/是/是/否|
+|S119|D6|Studio 定位两个未使用的数据源|[warnings](evidence/qa-warnings.png)|20261223T0039565396689Z-checkpoint/*.png|2026-12-23T00:39:56Z|本次实拍|是/是/是/否|
+|S120|D6|Integrated QA 发布成功及复查面板|[published](evidence/qa-published.png)|20261223T0041570772034Z-checkpoint/*.png|2026-12-23T00:41:57Z|本次实拍|是/是/是/否|
+|S121|D7|原生 Approve 已记录，第二笔操作后的真实回执|[recorded](evidence/pair-recorded.png)|20261223T0057246391325Z-checkpoint/*.png|2026-12-23T00:57:24Z|本次实拍|是/是/是/否|
+|S122|D7|重新加载 Integrated QA，历史页两笔均为 Approved|[approved](evidence/pair-approved.png)|20261223T0059038523536Z-checkpoint/*.png|2026-12-23T00:59:03Z|本次实拍|是/是/是/否|
+|S123|D9|独立 HTTP 服务健康与匿名访问|[本地](evidence/api-smoke.png)|backend-5c97d10/api-smoke.png|2026-12-23T17:01:46.235Z|本地实拍|是/是/是/否|
+|S124|T7|本机 12 组接口测试与合成上游|[本地](evidence/api-tap.png)|backend-5c97d10/api-tap.png|2026-12-23T17:01:46.751Z|本地实拍|是/是/是/否|
+|S125|T8|New Travel Request · 1440px|[独立版](evidence/independent-125.png)|td_rehearsal_ui-evidence/1.png|2026-12-23T17:31:10.179Z|本地实拍|是/是/是/否|
+|S126|T8|New Travel Request · 390px|[独立版](evidence/independent-126.png)|td_rehearsal_ui-evidence/2.png|2026-12-23T17:31:10.306Z|本地实拍|是/是/是/否|
+|S127|T8|Expense Items · 1440px|[独立版](evidence/independent-127.png)|td_rehearsal_ui-evidence/3.png|2026-12-23T17:31:10.893Z|本地实拍|是/是/是/否|
+|S128|T8|Expense Items · 390px|[独立版](evidence/independent-128.png)|td_rehearsal_ui-evidence/4.png|2026-12-23T17:31:11.028Z|本地实拍|是/是/是/否|
+|S129|T8|Manager Approval · 1440px|[独立版](evidence/independent-129.png)|td_rehearsal_ui-evidence/5.png|2026-12-23T17:31:11.412Z|本地实拍|是/是/是/否|
+|S130|T8|Manager Approval · 390px|[独立版](evidence/independent-130.png)|td_rehearsal_ui-evidence/6.png|2026-12-23T17:31:11.539Z|本地实拍|是/是/是/否|
+|S131|T8|Finance Approval · 1440px|[独立版](evidence/independent-131.png)|td_rehearsal_ui-evidence/7.png|2026-12-23T17:31:12.827Z|本地实拍|是/是/是/否|
+|S132|T8|Finance Approval · 390px|[独立版](evidence/independent-132.png)|td_rehearsal_ui-evidence/8.png|2026-12-23T17:31:12.962Z|本地实拍|是/是/是/否|
+|S133|T8|Request History · 1440px|[独立版](evidence/independent-133.png)|td_rehearsal_ui-evidence/9.png|2026-12-23T17:31:13.309Z|本地实拍|是/是/是/否|
+|S134|T8|Request History · 390px|[独立版](evidence/independent-134.png)|td_rehearsal_ui-evidence/10.png|2026-12-23T17:31:13.461Z|本地实拍|是/是/是/否|
+|S135|T8|Employee Dashboard · 1440px|[独立版](evidence/independent-135.png)|td_rehearsal_ui-evidence/11.png|2026-12-23T17:31:13.629Z|本地实拍|是/是/是/否|
+|S136|T8|Employee Dashboard · 390px|[独立版](evidence/independent-136.png)|td_rehearsal_ui-evidence/12.png|2026-12-23T17:31:13.782Z|本地实拍|是/是/是/否|
+|S137|T8|Policy Management · 1440px|[独立版](evidence/independent-137.png)|td_rehearsal_ui-evidence/13.png|2026-12-23T17:31:14.264Z|本地实拍|是/是/是/否|
+|S138|T8|Policy Management · 390px|[独立版](evidence/independent-138.png)|td_rehearsal_ui-evidence/14.png|2026-12-23T17:31:14.443Z|本地实拍|是/是/是/否|
+|S139|T8|Audit History · 1440px|[独立版](evidence/independent-139.png)|td_rehearsal_ui-evidence/15.png|2026-12-23T17:31:14.891Z|本地实拍|是/是/是/否|
+|S140|T8|Audit History · 390px|[独立版](evidence/independent-140.png)|td_rehearsal_ui-evidence/16.png|2026-12-23T17:31:15.212Z|本地实拍|是/是/是/否|
+|S141|T8|Restored analytics · 390px|[独立版](evidence/independent-141.png)|report.png|2026-12-23T17:35:09.109Z|本地实拍|是/是/是/否|
 
 ## 图版 · 原图保持不变
 
@@ -521,3 +551,111 @@
 | S099 → 400 故障的技术记录，非现场错误截图 · 本轮本地源码或日志 |
 |---|
 | ![S099](evidence/flow400.png) |
+
+| S117 → 本次公开提交成功状态 · 发布后本地补录 |
+|---|
+| ![S117](evidence/action-success.png) |
+
+| S111 → 隔离 Solution 历史显示 1.0.0.2 导出和更新均成功 |
+|---|
+| ![S111](evidence/qa-export.png) |
+
+| S112 → 历史 Boundary aggregate 动作输出 statusCode 400，回顾性截图 |
+|---|
+| ![S112](evidence/qa-error.png) |
+
+| S118 → Manager 实收自动通知，金额、状态和版本。地址及邮件头仅本机核验 |
+|---|
+| ![S118](evidence/qa-receipt.png) |
+
+| S119 → Studio 定位两个未使用的数据源 |
+|---|
+| ![S119](evidence/qa-warnings.png) |
+
+| S120 → Integrated QA 发布成功及复查面板 |
+|---|
+| ![S120](evidence/qa-published.png) |
+
+| S121 → 原生 Approve 已记录，第二笔操作后的真实回执 |
+|---|
+| ![S121](evidence/pair-recorded.png) |
+
+| S122 → 重新加载 Integrated QA，历史页两笔均为 Approved |
+|---|
+| ![S122](evidence/pair-approved.png) |
+
+| S123 → 独立 HTTP 服务健康与匿名访问 |
+|---|
+| ![S123](evidence/api-smoke.png) |
+
+| S124 → 本机 12 组接口测试与合成上游 |
+|---|
+| ![S124](evidence/api-tap.png) |
+
+| S125 → New Travel Request · 1440px |
+|---|
+| ![S125](evidence/independent-125.png) |
+
+| S126 → New Travel Request · 390px |
+|---|
+| ![S126](evidence/independent-126.png) |
+
+| S127 → Expense Items · 1440px |
+|---|
+| ![S127](evidence/independent-127.png) |
+
+| S128 → Expense Items · 390px |
+|---|
+| ![S128](evidence/independent-128.png) |
+
+| S129 → Manager Approval · 1440px |
+|---|
+| ![S129](evidence/independent-129.png) |
+
+| S130 → Manager Approval · 390px |
+|---|
+| ![S130](evidence/independent-130.png) |
+
+| S131 → Finance Approval · 1440px |
+|---|
+| ![S131](evidence/independent-131.png) |
+
+| S132 → Finance Approval · 390px |
+|---|
+| ![S132](evidence/independent-132.png) |
+
+| S133 → Request History · 1440px |
+|---|
+| ![S133](evidence/independent-133.png) |
+
+| S134 → Request History · 390px |
+|---|
+| ![S134](evidence/independent-134.png) |
+
+| S135 → Employee Dashboard · 1440px |
+|---|
+| ![S135](evidence/independent-135.png) |
+
+| S136 → Employee Dashboard · 390px |
+|---|
+| ![S136](evidence/independent-136.png) |
+
+| S137 → Policy Management · 1440px |
+|---|
+| ![S137](evidence/independent-137.png) |
+
+| S138 → Policy Management · 390px |
+|---|
+| ![S138](evidence/independent-138.png) |
+
+| S139 → Audit History · 1440px |
+|---|
+| ![S139](evidence/independent-139.png) |
+
+| S140 → Audit History · 390px |
+|---|
+| ![S140](evidence/independent-140.png) |
+
+| S141 → Restored analytics · 390px |
+|---|
+| ![S141](evidence/independent-141.png) |

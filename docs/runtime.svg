@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 732" width="1120" height="732" role="img" aria-labelledby="title"><title id="title">Travel Desk · Runtime boundaries and delivery</title><rect width="100%" height="100%" fill="#101928" rx="20"/>
+<rect x="20" y="18" rx="10" width="530" height="62" fill="#452781"/>
+<text x="285" y="56" fill="#ffffff" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle">Microsoft Enterprise Low-Code Architecture</text>
+<rect x="20" y="100" rx="10" width="530" height="78" fill="#221e40"/>
+<text x="38" y="131" fill="#d3baff" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start">Identity &amp; interface</text>
+<text x="38" y="159" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="500" text-anchor="start">Entra ID   →   Canvas app   →   role-aware screens</text>
+<path d="M285 179v21m-6 -6l6 6 6 -6" stroke="#d3baff" stroke-width="2" fill="none"/>
+<rect x="20" y="204" rx="10" width="530" height="78" fill="#221e40"/>
+<text x="38" y="235" fill="#d3baff" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start">Business workflow</text>
+<text x="38" y="263" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="500" text-anchor="start">Power Automate   →   manager   →   finance if required</text>
+<path d="M285 283v21m-6 -6l6 6 6 -6" stroke="#d3baff" stroke-width="2" fill="none"/>
+<rect x="20" y="308" rx="10" width="530" height="78" fill="#221e40"/>
+<text x="38" y="339" fill="#d3baff" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start">Dataverse &amp; audit</text>
+<text x="38" y="367" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="500" text-anchor="start">Version checks · unique claims · approval history</text>
+<path d="M285 387v21m-6 -6l6 6 6 -6" stroke="#d3baff" stroke-width="2" fill="none"/>
+<rect x="20" y="412" rx="10" width="530" height="78" fill="#221e40"/>
+<text x="38" y="443" fill="#d3baff" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start">Platform integrations</text>
+<text x="38" y="471" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="500" text-anchor="start">SharePoint receipts · Outlook.com notifications</text>
+<path d="M285 491v21m-6 -6l6 6 6 -6" stroke="#d3baff" stroke-width="2" fill="none"/>
+<rect x="20" y="516" rx="10" width="530" height="78" fill="#221e40"/>
+<text x="38" y="547" fill="#d3baff" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start">Recovery &amp; analytics</text>
+<text x="38" y="575" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="500" text-anchor="start">Retry and reconcile · Power BI Desktop via export</text>
+<rect x="570" y="18" rx="10" width="530" height="62" fill="#075844"/>
+<text x="835" y="56" fill="#ffffff" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle">Independent Full-Stack Architecture</text>
+<rect x="570" y="100" rx="10" width="530" height="78" fill="#133436"/>
+<text x="588" y="131" fill="#7bf1cb" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start">Identity &amp; interface</text>
+<text x="588" y="159" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="500" text-anchor="start">Password   →   scoped session   →   eight web screens</text>
+<path d="M835 179v21m-6 -6l6 6 6 -6" stroke="#7bf1cb" stroke-width="2" fill="none"/>
+<rect x="570" y="204" rx="10" width="530" height="78" fill="#133436"/>
+<text x="588" y="235" fill="#7bf1cb" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start">Node.js HTTP API</text>
+<text x="588" y="263" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="500" text-anchor="start">Record authorization · policy and budget evaluation</text>
+<path d="M835 283v21m-6 -6l6 6 6 -6" stroke="#7bf1cb" stroke-width="2" fill="none"/>
+<rect x="570" y="308" rx="10" width="530" height="78" fill="#133436"/>
+<text x="588" y="339" fill="#7bf1cb" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start">PostgreSQL transaction</text>
+<text x="588" y="367" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="500" text-anchor="start">Row lock · revision · task · audit · outbox</text>
+<path d="M835 387v21m-6 -6l6 6 6 -6" stroke="#7bf1cb" stroke-width="2" fill="none"/>
+<rect x="570" y="412" rx="10" width="530" height="78" fill="#133436"/>
+<text x="588" y="443" fill="#7bf1cb" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start">Delivery &amp; storage</text>
+<text x="588" y="471" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="500" text-anchor="start">Inbox worker · authorized receipt downloads</text>
+<path d="M835 491v21m-6 -6l6 6 6 -6" stroke="#7bf1cb" stroke-width="2" fill="none"/>
+<rect x="570" y="516" rx="10" width="530" height="78" fill="#133436"/>
+<text x="588" y="547" fill="#7bf1cb" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start">Recovery &amp; analytics</text>
+<text x="588" y="575" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="500" text-anchor="start">Retry queue · snapshot restore · live SQL metrics</text>
+<rect x="20" y="620" rx="10" width="1080" height="90" fill="#243349"/>
+<text x="560" y="655" fill="#ffffff" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="600" text-anchor="middle">Delivery   /   GitHub Actions validates Power Platform sources and packages the Solution.</text>
+<text x="560" y="686" fill="#cbd8eb" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="500" text-anchor="middle">Independent install and restore were verified locally. Deployment is manual. No shared tenant data.</text>
+</svg>

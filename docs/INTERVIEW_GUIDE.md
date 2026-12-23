@@ -1,5 +1,69 @@
 # Interview Guide / 面试手册
 
+## I10. 双架构问答
+
+**如何避免并发超支误判？ How do you avoid a stale budget decision?**
+
+`SELECT id FROM departments WHERE id=$1 FOR UPDATE` 先锁同部门写入，再计算年度占用并调用 evaluatePolicy。现场两次读到 1900 和 1970 美元，后一笔进入财务。跨部门仍可并行。参见 T8 第 4 项。
+
+The transaction locks the department before recomputing annual commitments. The second request saw the first commitment and required Finance review.
+
+**服务休眠会丢通知吗？ What happens when the worker sleeps?**
+
+`FOR UPDATE SKIP LOCKED` 在事务中认领，inbox.id 唯一。离线期间延迟投递，恢复后继续。T8 第 15 项验证了双消费者。此保证限本地事务通道。
+
+The outbox survives downtime. Delivery and state changes commit together. This does not guarantee exactly-once delivery to an external mailbox.
+
+**为什么分开验收？ Why keep two matrices?**
+
+独立会话和任务通过应用层授权。它们不能证明 Entra、Dataverse 或 Player 的真实配置。
+
+The independent stack proves workflow behavior. Microsoft tenant authorization and Player coverage require separate evidence.
+
+---
+
+## I9. 本地验证与上游可靠性
+
+**如何避免超时后重复审批？ How do you prevent duplicate approvals after timeouts?**
+
+`j.phase='lookup'` 在创建调用前持久化。回复丢失后仅按稳定键查询。阶段历史通过 `operationId(id,version,stage.toLowerCase()+'-history')` 固定。重试读取既有记录并验证审批人、任务及版本。T7 第 5–6 组在模拟上游复现了响应丢失。
+
+The service persists intent before calling the gateway and reconciles ambiguous results by key. It checks the responder, task and version before accepting existing history. Tests 5–6 used a simulated upstream.
+
+**哪些链路真实运行？ Which parts actually ran?**
+
+`server(app).listen(0,'127.0.0.1')` 启动真实 HTTP，测试运行实际命令及 changeset 生成器。微软端由合成适配器替代，不能证明云端部署。
+
+The loopback server exercised the command handlers and transaction builder. The Microsoft connections remain unbound. See S123–124 and T7.
+
+---
+
+## I8. 连接与授权
+
+**为何 16 处调用仍不能发布？ Why are 16 calls insufficient for release?**
+
+`Execute` 将 9 类命令送往同一路径。`assertHost` 拒绝源组织，`actor.role` 还要匹配业务身份。两包一致仅证明客户端调用一致。证据见 D8 和本地 contract.json、gates.log。
+
+Execute routes nine commands through one path. The host rejects the source organization and checks the caller's application role. Matching client packages establish call parity. Deployment still needs an authorized target, a hosted API and delegated OAuth.
+
+---
+
+## I7. Why did approval work without a manager lookup? 没有经理映射为何可以审批？
+
+**中** 我沿审批历史查到实际响应人，再查 Flow 的 assignedTo。旧 QA 直接指定获准的合成审批人，员工种子数据没有提供真实路由。新提交从未命中旧 webhook。经逐笔授权，我复用原生任务和 `operationId(id,1,'manager-history')`，以原主键核对两条 Approved v1。证据见 S121、S122。第 12 项仍未通过。
+
+**EN** The QA flow pinned the approved responder. I checked the actual approval history and the webhook filter before recovering two pending snapshots. The native response supplied the actor ID. I verified one deterministic history row per request and both final Player states. This proves the scoped business path only.
+
+**How did you diagnose the package mismatch? 如何发现包内不一致？** 我同时比较显式 Power Fx、控件树和 Gallery 模板。`qa_canvas_merge.py` 会报告不同的属性及缺失服务。I compared both source and serialized control rules after two PAC passes. All 938 properties matched, but the connector was absent, so publication stayed on hold.
+
+---
+
+## I6. How did you prevent an accidental resend? 如何避免误重发？
+
+**中** 首次校验使用了错误的收件人字段，队列保留在发送前。修正为 `first(body('Proof')?['value'])?['To']` 后，我确认没有认领，再以确定性主键创建认领。连接器关闭自动重试。收到邮件后用消息头和申请快照对账，再一轮只产生重复拦截记录。证据为 S118 和受保护的三个运行号。企业连接器仍缺兼容邮箱。
+
+**EN** The first run stopped before dispatch because I read the wrong recipient field. I corrected the Outlook.com mapping to `To`, checked the existing queue and created one claim before sending. With `retryPolicy: none`, an ambiguous response requires reconciliation. I matched the received message against the snapshot and checked the next poll for suppression. This was one scoped QA event, with no production rollout or enterprise mailbox claim.
+
 ## I1. 30 秒项目介绍 · 30-second pitch
 
 我用 Power Apps、Dataverse 和 Power Automate 开发了差旅申请与费用审批系统。最有价值的验证是，客户端上限为 500 行时，服务端仍能准确汇总 501 条费用，两次近同时提交也只生成一条经理审批。四身份隔离和全自动邮件仍需独立环境验证。
