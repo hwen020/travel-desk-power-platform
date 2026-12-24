@@ -27,6 +27,10 @@ export async function start({port=8788,worker=true,demo=null}={}){
    res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'")
    res.setHeader('Referrer-Policy','no-referrer')
    const path=req.url
+   if(req.method==='GET'&&path==='/favicon.ico'){
+     res.writeHead(204)
+     return res.end()
+   }
    if(req.method==='GET'&&Object.hasOwn(files,path)){
      const [file,type]=files[path]
      res.setHeader('Content-Type',type+'; charset=utf-8')

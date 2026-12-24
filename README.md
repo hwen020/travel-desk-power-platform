@@ -1,6 +1,6 @@
 # Travel Desk — Enterprise Travel & Expense Management System with Dual Architecture
 
-[Live demo · local only](#live-demo) · [Project showcase](https://hwen020.github.io/hwen020/travel.html) · [Screenshot gallery](https://hwen020.github.io/hwen020/travel.html#gallery) · [Architecture](https://hwen020.github.io/hwen020/travel.html#architecture) · [Source code](https://github.com/hwen020/travel-desk-power-platform/tree/main/backend/standalone)
+[Try live demo](https://travel-desk-isolated-preview.onrender.com/) · [Project showcase](https://hwen020.github.io/hwen020/travel.html) · [Screenshot gallery](https://hwen020.github.io/hwen020/travel.html#gallery) · [Architecture](https://hwen020.github.io/hwen020/travel.html#architecture) · [Source code](https://github.com/hwen020/travel-desk-power-platform/tree/main/backend/standalone)
 
 **One business workflow, two implementations.** Travel Desk takes an employee from a draft and its receipts through policy checks, approval, revision and audit. The Microsoft edition demonstrates low-code automation across enterprise services. The independent edition makes transaction boundaries, access checks and recovery explicit in a Node.js and PostgreSQL application.
 
@@ -11,7 +11,13 @@
 
 ## Live demo
 
-**Available locally on Windows.** No public sign-in endpoint is hosted. The independent app uses real database transactions and synthetic records. A local installation generates its own accounts. Four separate authenticated browser sessions exercised the employee, manager, finance and administrator workflows.
+**[Open the independent app](https://travel-desk-isolated-preview.onrender.com/)** · No registration or Microsoft account required. The free service may need a minute to wake up. Use synthetic data only. Each browser gets a 30-minute workspace. Six workspaces are available concurrently.
+
+Choose **Employee**, save an $825 request and attach a small fictional receipt. Submit it. Sign out and choose **Manager** in the same browser to review it. Approve as Manager, then as **Finance**. Check **Admin** for budget and audit history. Return to Employee to see the approval and inbox.
+
+The public rehearsal verified a return and resubmission, both approvals, receipt download, a separate rejection, access revocation, a second visitor with empty history and recovery of the same approved request after a Render restart.
+
+**Local testing.** The independent app uses real database transactions and synthetic records. A local installation generates its own accounts. Four separate authenticated browser sessions exercised the employee, manager, finance and administrator workflows.
 
 [Explore the four-role demo setup](docs/DEMO_DEPLOYMENT.md). The optional isolated mode supports Employee, Manager, Finance and Admin. Sign out and select the next role in the same browser to continue the trip. The standard launcher still uses individual credentials.
 
@@ -146,7 +152,7 @@ Use Windows, Node.js 20+ with npm and PostgreSQL 17 binaries. No existing databa
 
 ## Security and deployment notes
 
-Use only synthetic data. Keep generated accounts, receipt contents, snapshots and secrets outside Git. The launcher binds to loopback. Public hosting would require visitor isolation, abuse controls, a reviewed HTTPS deployment and durable storage. Use the reviewed sources in this branch. Earlier release attachments have a separate review history.
+Use only synthetic data. Keep generated accounts, receipt contents, snapshots and secrets outside Git. The launcher binds to loopback. The opt-in preview uses Render Free, a dedicated Neon Free PostgreSQL database, isolated schemas, restricted role sessions, command limits and automatic expiry. Large receipts are outside the preview limits. Use the reviewed sources in this branch. Earlier release attachments have a separate review history.
 
 ## Known limitations
 
